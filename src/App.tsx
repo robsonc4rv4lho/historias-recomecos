@@ -153,6 +153,8 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
+  const [authMode, setAuthMode] = useState<"closed" | "login" | "forgot" | "update">("closed");
+  const [authBusy, setAuthBusy] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDate, setNewDate] = useState(new Date().toLocaleDateString("pt-BR"));
@@ -169,8 +171,9 @@ export default function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setSignedIn(!!session);
+      if (event === "PASSWORD_RECOVERY") setAuthMode("update");
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -216,9 +219,30 @@ export default function App() {
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setAuthMessage("Entrando…");
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    setAuthBusy(true); setAuthMessage("Entrando…");
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setAuthBusy(false);
     setAuthMessage(loginError ? "Não foi possível entrar. Confira e-mail e senha." : "Acesso autorizado.");
+    if (!loginError) { setAuthMode("closed"); setPassword(""); }
+  }
+
+  async function handlePasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim()) { setAuthMessage("Informe seu e-mail para receber o link."); return; }
+    setAuthBusy(true); setAuthMessage("Enviando link de recuperação…");
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    setAuthBusy(false);
+    setAuthMessage(resetError ? "Não foi possível enviar o link. Confira o e-mail e as configurações de URL do Supabase." : "Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+  }
+
+  async function handlePasswordUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (password.length < 8) { setAuthMessage("A nova senha precisa ter pelo menos 8 caracteres."); return; }
+    setAuthBusy(true); setAuthMessage("Atualizando senha…");
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setAuthBusy(false);
+    setAuthMessage(updateError ? "Não foi possível atualizar a senha. Solicite um novo link." : "Senha atualizada. Você já pode continuar.");
+    if (!updateError) { setPassword(""); setAuthMode("closed"); }
   }
 
   async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {
@@ -329,18 +353,30 @@ export default function App() {
       </header>
 
       <div className="owner-access">
-        {signedIn ? (
-          <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div>
-        ) : (
-          <form onSubmit={handleLogin}>
-            <label htmlFor="owner-email">Acesso do proprietário</label>
-            <input id="owner-email" type="email" placeholder="Seu e-mail" value={email} onChange={e => setEmail(e.target.value)} required />
-            <input type="password" placeholder="Senha do Supabase" value={password} onChange={e => setPassword(e.target.value)} required />
-            <button type="submit">Entrar</button>
-          </form>
-        )}
-        {authMessage && <small role="status">{authMessage}</small>}
+        {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
+        {authMessage && authMode === "closed" && <small role="status">{authMessage}</small>}
       </div>
+
+      {authMode !== "closed" && <div className="auth-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && authMode !== "update") setAuthMode("closed"); }}>
+        <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+          <button className="auth-close" type="button" aria-label="Fechar acesso" onClick={() => setAuthMode("closed")}>×</button>
+          <p className="auth-eyebrow">HISTÓRIAS, PASSOS E RECOMEÇOS</p>
+          <h2 id="auth-heading">{authMode === "forgot" ? "Vamos recuperar o acesso." : authMode === "update" ? "Uma nova senha." : <>Um lugar para<br/><em>voltar a si.</em></>}</h2>
+          <p className="auth-intro">{authMode === "forgot" ? "Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha." : authMode === "update" ? "Escolha uma nova senha para continuar de onde parou." : "Este arquivo guarda histórias pessoais. Entre na sua conta para continuar de onde parou."}</p>
+          {authMode === "update" ? <form onSubmit={handlePasswordUpdate}>
+            <label htmlFor="auth-new-password">Nova senha</label><input id="auth-new-password" type="password" autoComplete="new-password" placeholder="Pelo menos 8 caracteres" value={password} onChange={event => setPassword(event.target.value)} minLength={8} required />
+            <button className="auth-submit" type="submit" disabled={authBusy}>{authBusy ? "Salvando…" : "Salvar nova senha"}</button>
+          </form> : <form onSubmit={authMode === "forgot" ? handlePasswordReset : handleLogin}>
+            <label htmlFor="auth-email">E-mail</label><input id="auth-email" type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={event => setEmail(event.target.value)} required />
+            {authMode === "login" && <><label htmlFor="auth-password">Senha</label><input id="auth-password" type="password" autoComplete="current-password" placeholder="Sua senha" value={password} onChange={event => setPassword(event.target.value)} required />
+              <button type="button" className="auth-forgot" onClick={() => { setAuthMessage(""); setAuthMode("forgot"); }}>Esqueceu a senha?</button></>}
+            <button className="auth-submit" type="submit" disabled={authBusy}>{authBusy ? "Aguarde…" : authMode === "forgot" ? "Enviar link de recuperação" : "Entrar na minha conta"}</button>
+          </form>}
+          {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
+          {authMode !== "login" && authMode !== "update" && <button type="button" className="auth-back" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Voltar para entrar</button>}
+        </section>
+      </div>}
+
 
       {signedIn && (
         <section className="editor-area">

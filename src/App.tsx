@@ -147,6 +147,7 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [quietTheme, setQuietTheme] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
@@ -326,6 +327,8 @@ export default function App() {
   }, [entries, search, activeMovement]);
 
 
+  useEffect(() => { document.documentElement.dataset.theme = quietTheme ? "quiet" : "emotional"; }, [quietTheme]);
+
   return (
     <>
       <div className="fundo-abstrato" aria-hidden="true">
@@ -351,6 +354,7 @@ export default function App() {
           O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.
         </blockquote>
         <p className="archive-intro">Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
+        <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>
 
       <section className="memory-inspiration" aria-label="Imagens que inspiram este arquivo">

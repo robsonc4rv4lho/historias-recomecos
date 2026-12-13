@@ -342,12 +342,13 @@ export default function App() {
         <span className="forma ponto p4" />
       </div>
 
-      <header>
-        <h1>Histórias, Passos e Recomeços</h1>
+      <header className="archive-hero">
+        <p className="hero-eyebrow">O FIO DA MEMÓRIA <span>·</span> ARQUIVO VIVO</p>
         <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar</p>
+        <h1><span>Histórias,</span><span>Passos e</span><em>Recomeços.</em></h1>
         <div className="manifesto">
-          "O diário não é um registo de dor, é um testamento de que continuaste a caminhar,
-          a aprender e a encontrar a luz e a leveza pelo caminho."
+          Um arquivo de quem fui, do que vivi e de tudo que ainda estou aprendendo a ser.
+          Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.
         </div>
         <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>

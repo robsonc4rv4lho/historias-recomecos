@@ -167,7 +167,6 @@ export default function App() {
   const [newMediaUrl, setNewMediaUrl] = useState("");
   const [newMediaType, setNewMediaType] = useState<"image" | "video" | "music">("music");
   const [newPhoto, setNewPhoto] = useState<File | null>(null);
-  const [quietTheme, setQuietTheme] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -326,7 +325,6 @@ export default function App() {
     return entries.filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)));
   }, [entries, search, activeMovement]);
 
-  useEffect(() => { document.documentElement.dataset.theme = quietTheme ? "quiet" : "emotional"; }, [quietTheme]);
 
   return (
     <>
@@ -343,18 +341,32 @@ export default function App() {
       </div>
 
       <header className="archive-hero">
-        <p className="hero-eyebrow">O FIO DA MEMÓRIA <span>·</span> ARQUIVO VIVO</p>
-        <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar</p>
-        <h1><span>Histórias,</span><span>Passos e</span><em>Recomeços.</em></h1>
-        <div className="manifesto">
-          Este diário não é um registo de dor, é um testamento de que continuaste a caminhar,
-          a aprender e a encontrar a luz e a leveza pelo caminho.
-          <br /><br />
-          Um registro de quem fui, do que vivi e de tudo que ainda estou aprendendo a ser.
-          Todas têm lugar.
+        <div className="archive-meta">
+          <span>ARQUIVO PESSOAL · 2014—2026</span>
+          <span className="archive-live"><i /> EM MOVIMENTO</span>
         </div>
-        <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
+        <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar.</p>
+        <h1><span>Histórias,</span><span>Passos</span><em>e Recomeços.</em></h1>
+        <blockquote className="archive-manifesto">
+          O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.
+        </blockquote>
+        <p className="archive-intro">Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
       </header>
+
+      <section className="memory-inspiration" aria-label="Imagens que inspiram este arquivo">
+        <div className="inspiration-card inspiration-light">
+          <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=85" alt="Luz do sol atravessando uma janela entre árvores" />
+          <span>o que a luz alcança</span>
+        </div>
+        <div className="inspiration-card inspiration-path">
+          <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85" alt="Caminho aberto em uma paisagem ao entardecer" />
+          <span>o caminho que continua</span>
+        </div>
+        <div className="inspiration-card inspiration-keep">
+          <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85" alt="Caderno e caneta sobre uma mesa" />
+          <span>o que merece permanecer</span>
+        </div>
+      </section>
 
       <div className="owner-access">
         {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
@@ -385,7 +397,7 @@ export default function App() {
       {signedIn && (
         <section className="editor-area">
           <button className="editor-toggle" type="button" onClick={() => setShowEditor(value => !value)}>
-            {showEditor ? "Fechar editor" : "+ Escrever novo texto"}
+            {showEditor ? "Fechar editor" : "+ Acrescentar memória"}
           </button>
           {showEditor && (
             <form className="entry-editor" onSubmit={handleSaveEntry}>
@@ -429,9 +441,13 @@ export default function App() {
       </div>
 
       <div className={error ? "archive-status archive-error" : "archive-status"} role="status" aria-live="polite">
-        {error || (entries.length
-          ? `${filteredEntries.length} de ${entries.length} registros no arquivo, além do TCC.`
-          : "Abrindo o arquivo histórico…")}
+        {error || (entries.length ? `${filteredEntries.length} de ${entries.length} registros no arquivo.` : "Abrindo o arquivo histórico…")}
+      </div>
+
+      <div className="archive-section-heading">
+        <span>CADERNO ABERTO</span>
+        <h2>O fio da memória</h2>
+        <p>{entries.length ? `${entries.length} REGISTROS` : "CARREGANDO REGISTROS"}</p>
       </div>
 
       <div className="container-diario">

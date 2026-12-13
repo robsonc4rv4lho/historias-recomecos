@@ -347,8 +347,11 @@ export default function App() {
         <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar</p>
         <h1><span>Histórias,</span><span>Passos e</span><em>Recomeços.</em></h1>
         <div className="manifesto">
-          Um arquivo de quem fui, do que vivi e de tudo que ainda estou aprendendo a ser.
-          Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.
+          Este diário não é um registo de dor, é um testamento de que continuaste a caminhar,
+          a aprender e a encontrar a luz e a leveza pelo caminho.
+          <br /><br />
+          Um registro de quem fui, do que vivi e de tudo que ainda estou aprendendo a ser.
+          Todas têm lugar.
         </div>
         <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>

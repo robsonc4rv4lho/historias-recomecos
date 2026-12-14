@@ -222,7 +222,7 @@ export default function App() {
     setAuthBusy(true); setAuthMessage("Entrando…");
     const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setAuthBusy(false);
-    setAuthMessage(loginError ? "Não foi possível entrar. Confira e-mail e senha." : "Acesso autorizado.");
+    setAuthMessage(loginError ? `Não foi possível entrar: ${loginError.message}` : "Acesso autorizado.");
     if (!loginError) { setAuthMode("closed"); setPassword(""); }
   }
 
@@ -230,9 +230,10 @@ export default function App() {
     event.preventDefault();
     if (!email.trim()) { setAuthMessage("Informe seu e-mail para receber o link."); return; }
     setAuthBusy(true); setAuthMessage("Enviando link de recuperação…");
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    const recoveryUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl });
     setAuthBusy(false);
-    setAuthMessage(resetError ? "Não foi possível enviar o link. Confira o e-mail e as configurações de URL do Supabase." : "Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+    setAuthMessage(resetError ? `Não foi possível enviar o link: ${resetError.message}` : "Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
   }
 
   async function handlePasswordUpdate(event: FormEvent<HTMLFormElement>) {
@@ -381,7 +382,7 @@ export default function App() {
         <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
           <button className="auth-close" type="button" aria-label="Fechar acesso" onClick={() => setAuthMode("closed")}>×</button>
           <p className="auth-eyebrow">HISTÓRIAS, PASSOS E RECOMEÇOS</p>
-          <h2 id="auth-heading">{authMode === "forgot" ? "Vamos recuperar o acesso." : authMode === "update" ? "Uma nova senha." : <>Um lugar para<br/><em>voltar a si.</em></>}</h2>
+          <h2 id="auth-heading">{authMode === "forgot" ? "Vamos recuperar o acesso." : authMode === "update" ? "Uma nova senha." : <>Um lugar para<br/><em>voltar, lembrar e continuar.</em></>}</h2>
           <p className="auth-intro">{authMode === "forgot" ? "Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha." : authMode === "update" ? "Escolha uma nova senha para continuar de onde parou." : "Este arquivo guarda histórias pessoais. Entre na sua conta para continuar de onde parou."}</p>
           {authMode === "update" ? <form onSubmit={handlePasswordUpdate}>
             <label htmlFor="auth-new-password">Nova senha</label><input id="auth-new-password" type="password" autoComplete="new-password" placeholder="Pelo menos 8 caracteres" value={password} onChange={event => setPassword(event.target.value)} minLength={8} required />

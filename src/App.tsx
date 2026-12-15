@@ -131,7 +131,7 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
   return (
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} data-temp-1 style={toneForEntry(entry)}>
       <button className="card-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="data-entrada">{entry.entry_date || "Data não informada"}</span>
+        <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel">

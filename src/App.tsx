@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
+import { getOfflineMemories, saveOfflineMemory, removeOfflineMemory, type OfflineMemory } from "./offline";
 import "./style.css";
 
-type MediaItem = { id: string; entry_id: string | null; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number; storagePath?: string };
+type MediaItem = { id: string; entry_id: string | null; media_type: "image" | "video" | "music" | "audio" | "document" | "file"; url: string; title: string; sort_order?: number; storagePath?: string; localOnly?: boolean };
 type Entry = {
   id: string;
   entry_date?: string;
@@ -12,6 +13,7 @@ type Entry = {
   movement_index: number;
   source_order?: number;
   mediaItems?: MediaItem[];
+  localPending?: boolean;
 };
 
 const movements = [
@@ -149,7 +151,7 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [standaloneMedia, setStandaloneMedia] = useState<MediaItem[]>([]);
   const [standalonePhoto, setStandalonePhoto] = useState<File | null>(null);
-  const [photoEntryId, setPhotoEntryId] = useState("");
+
   const [photoBusy, setPhotoBusy] = useState(false);
   const [quietTheme, setQuietTheme] = useState(false);
   const [search, setSearch] = useState("");
@@ -171,7 +173,7 @@ export default function App() {
   const [newMediaTitle, setNewMediaTitle] = useState("");
   const [newMediaUrl, setNewMediaUrl] = useState("");
   const [newMediaType, setNewMediaType] = useState<"image" | "video" | "music">("music");
-  const [newPhoto, setNewPhoto] = useState<File | null>(null);
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -256,48 +258,6 @@ export default function App() {
     setAuthBusy(false);
     setAuthMessage(updateError ? "Não foi possível atualizar a senha. Solicite um novo link." : "Senha atualizada. Você já pode continuar.");
     if (!updateError) { setPassword(""); setAuthMode("closed"); }
-  }
-
-  async function handleSaveStandalonePhoto(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!standalonePhoto) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(standalonePhoto.type) || standalonePhoto.size > 12_000_000) {
-      setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB.");
-      return;
-    }
-    setPhotoBusy(true);
-    setSaveMessage("Guardando fotografia…");
-    let storagePath = "";
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) throw new Error("Sua sessão expirou. Entre novamente.");
-      const safeName = standalonePhoto.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      storagePath = `${sessionData.session.user.id}/media/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from("archive-media").upload(storagePath, standalonePhoto, { contentType: standalonePhoto.type });
-      if (uploadError) throw uploadError;
-      const { data: media, error: mediaError } = await supabase.from("archive_media").insert({
-        entry_id: photoEntryId || null, media_type: "image", url: "storage://" + storagePath, title: standalonePhoto.name, sort_order: 0
-      }).select("id, entry_id, media_type, url, title, sort_order").single();
-      if (mediaError) throw mediaError;
-      const { data: signed, error: signedError } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 300);
-      if (signedError) throw signedError;
-      const savedPhoto = { ...(media as MediaItem), storagePath, url: signed.signedUrl };
-      if (photoEntryId) {
-        setEntries(current => current.map(entry => entry.id === photoEntryId ? { ...entry, mediaItems: [...(entry.mediaItems || []), savedPhoto] } : entry));
-      } else {
-        setStandaloneMedia(current => [savedPhoto, ...current]);
-      }
-      setStandalonePhoto(null);
-      setPhotoEntryId("");
-      const input = document.getElementById("standalone-photo") as HTMLInputElement | null;
-      if (input) input.value = "";
-      setSaveMessage("Fotografia guardada no Arquivo Vivo.");
-    } catch (reason) {
-      if (storagePath) await supabase.storage.from("archive-media").remove([storagePath]);
-      setSaveMessage("Não foi possível guardar a fotografia: " + (reason instanceof Error ? reason.message : "erro desconhecido"));
-    } finally {
-      setPhotoBusy(false);
-    }
   }
 
   async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {

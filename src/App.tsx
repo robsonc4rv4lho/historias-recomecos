@@ -262,62 +262,101 @@ export default function App() {
 
   async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!newTitle.trim() || !newBody.trim()) return;
-    if (Boolean(newMediaTitle.trim()) !== Boolean(newMediaUrl.trim())) { setSaveMessage("Preencha o título e o link da mídia, ou deixe os dois vazios."); return; }
-    if (newPhoto && (!/^image\/(jpeg|png|webp|gif)$/.test(newPhoto.type) || newPhoto.size > 12_000_000)) { setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB."); return; }
-    setSaveMessage("Salvando…");
-    const bodyHtml = newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
-      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>")}</p>`
-    ).join("");
-    const values = { entry_date: newDate.trim(), title: newTitle.trim(), body_html: bodyHtml, movement_index: Number(newMovement) };
-    const result = editingId
-      ? await supabase.from("archive_entries").update(values).eq("id", editingId).select("id, entry_date, title, body_html, movement_index, source_order").single()
-      : await supabase.from("archive_entries").insert({ ...values, id: crypto.randomUUID(), source_order: Math.max(0, ...entries.map(entry => entry.source_order ?? 0)) + 1 }).select("id, entry_date, title, body_html, movement_index, source_order").single();
-    if (result.error || !result.data) {
-      setSaveMessage("Não foi possível salvar. " + (result.error?.message || "Registro não encontrado."));
-      return;
-    }
-    const previous = entries.find(entry => entry.id === result.data.id);
-    const saved: Entry = { ...(result.data as Entry), mediaItems: previous?.mediaItems ?? [] };
+    if (!newDate.trim()) { setSaveMessage("A data da lembrança é importante. Informe quando aconteceu."); return; }
+    if (newMediaTitle.trim() && !newMediaUrl.trim()) { setSaveMessage("Informe o link da mídia ou deixe o título vazio."); return; }
+    if (newFiles.some(file => file.size > 50000000)) { setSaveMessage("Cada arquivo pode ter no máximo 50 MB."); return; }
+    const bodyHtml = newBody.trim() ? newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
+      "<p>" + paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>") + "</p>"
+    ).join("") : null;
+    const id = editingId || crypto.randomUUID();
+    const previous = entries.find(entry => entry.id === id);
+    const pending = await getOfflineMemories();
+    const prior = pending.find(item => item.id === id);
+    const attachments = [...(prior?.attachments || []), ...newFiles.map(file => ({
+      id: crypto.randomUUID(), name: file.name, type: file.type || "application/octet-stream", size: file.size, blob: file
+    }))];
+    const links = [...(prior?.links || [])];
     if (newMediaTitle.trim() && newMediaUrl.trim()) {
       try {
         const parsed = new URL(newMediaUrl.trim());
-        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Use um link iniciado por https:// ou http://.");
-        const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: newMediaType, url: parsed.href, title: newMediaTitle.trim(), sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
-        if (mediaError) throw mediaError;
-        saved.mediaItems = [...saved.mediaItems!, media as MediaItem];
-        setNewMediaTitle(""); setNewMediaUrl("");
-      } catch (reason) {
-        setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
-        setEditingId(saved.id);
-        setShowEditor(true);
-        setSaveMessage("Texto salvo, mas a mídia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido") + " Corrija o link e tente novamente.");
-        return;
-      }
+        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Use um link http ou https.");
+        links.push({ id: crypto.randomUUID(), title: newMediaTitle.trim(), url: parsed.href, media_type: newMediaType as "video" | "music" });
+      } catch (reason) { setSaveMessage(reason instanceof Error ? reason.message : "Link inválido."); return; }
     }
-    if (newPhoto) {
-      let storagePath = "";
-      try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) throw new Error("Entre novamente para enviar fotografias.");
-        const safeName = newPhoto.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        storagePath = `${sessionData.session.user.id}/${saved.id}/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("archive-media").upload(storagePath, newPhoto, { contentType: newPhoto.type });
-        if (uploadError) throw uploadError;
-        const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: "image", url: `storage://${storagePath}`, title: newPhoto.name, sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
-        if (mediaError) { await supabase.storage.from("archive-media").remove([storagePath]); throw mediaError; }
-        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 300);
-        saved.mediaItems = [...saved.mediaItems!, { ...(media as MediaItem), storagePath, url: signed?.signedUrl || "" }];
-      } catch (reason) {
-        setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
-        setEditingId(saved.id); setShowEditor(true);
-        setSaveMessage("Texto salvo, mas a fotografia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido") + " Tente novamente.");
-        return;
-      }
+    const memory: OfflineMemory = {
+      id, entry_date: newDate.trim(), title: newTitle.trim() || null, body_html: bodyHtml,
+      movement_index: Number(newMovement), source_order: previous?.source_order ?? Math.max(0, ...entries.map(entry => entry.source_order ?? 0)) + 1,
+      attachments, links
+    };
+    try {
+      await saveOfflineMemory(memory);
+      const localMedia: MediaItem[] = attachments.map(file => ({
+        id: file.id, entry_id: id,
+        media_type: file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : file.type === "application/pdf" ? "document" : "file",
+        url: URL.createObjectURL(file.blob), title: file.name, localOnly: true
+      }));
+      const linkMedia: MediaItem[] = links.map(link => ({ ...link, entry_id: id, url: link.url, title: link.title }));
+      const saved: Entry = { id, entry_date: memory.entry_date, title: memory.title || undefined, body_html: memory.body_html || undefined, movement_index: memory.movement_index, source_order: memory.source_order, mediaItems: [...(previous?.mediaItems || []).filter(item => !item.localOnly), ...localMedia, ...linkMedia], localPending: true };
+      setEntries(current => current.some(entry => entry.id === id) ? current.map(entry => entry.id === id ? saved : entry) : [...current, saved].sort((x,y) => (x.source_order ?? 0)-(y.source_order ?? 0)));
+      setPendingCount((await getOfflineMemories()).length);
+      setNewTitle(""); setNewBody(""); setNewMediaTitle(""); setNewMediaUrl(""); setNewFiles([]); setEditingId(null); setShowEditor(false);
+      const fileInput = document.getElementById("new-entry-files") as HTMLInputElement | null;
+      if (fileInput) fileInput.value = "";
+      setSaveMessage(navigator.onLine && signedIn ? "Memória guardada. Sincronizando com o arquivo…" : "Guardada neste aparelho. Será sincronizada quando você entrar online.");
+      if (navigator.onLine && signedIn) void syncPendingMemories();
+    } catch (reason) {
+      setSaveMessage("Não foi possível guardar neste aparelho: " + (reason instanceof Error ? reason.message : "armazenamento indisponível"));
     }
-    setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved].sort((a, b) => (a.source_order ?? 0) - (b.source_order ?? 0)));
-    setNewTitle(""); setNewBody(""); setNewMediaTitle(""); setNewMediaUrl(""); setNewPhoto(null); setEditingId(null); setShowEditor(false);
-    setSaveMessage(editingId ? "Lembrança atualizada." : "Texto salvo no arquivo.");
+  }
+
+  async function syncPendingMemories() {
+    if (!navigator.onLine || !signedIn || syncLock.current) return;
+    syncLock.current = true; setSyncing(true);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      if (!session.session) return;
+      const userId = session.session.user.id;
+      const pending = await getOfflineMemories();
+      for (const memory of pending) {
+        const { error: entryError } = await supabase.from("archive_entries").upsert({
+          id: memory.id, entry_date: memory.entry_date, title: memory.title, body_html: memory.body_html,
+          movement_index: memory.movement_index, source_order: memory.source_order
+        }, { onConflict: "id" });
+        if (entryError) { setSaveMessage("Sincronização pausada: " + entryError.message); break; }
+        let failed = false;
+        for (let index = 0; index < memory.attachments.length; index++) {
+          const file = memory.attachments[index];
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+          const path = userId + "/" + memory.id + "/" + file.id + "-" + safeName;
+          const { error: uploadError } = await supabase.storage.from("archive-media").upload(path, file.blob, { upsert: true, contentType: file.type || "application/octet-stream" });
+          if (uploadError) { failed = true; setSaveMessage("A lembrança está guardada, mas um arquivo aguarda sincronização: " + uploadError.message); break; }
+          const mediaType = file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : file.type === "application/pdf" ? "document" : "file";
+          const { error: mediaError } = await supabase.from("archive_media").upsert({
+            id: file.id, entry_id: memory.id, media_type: mediaType, url: "storage://" + path,
+            title: file.name, file_name: file.name, mime_type: file.type, file_size: file.size, sort_order: index
+          }, { onConflict: "id" });
+          if (mediaError) { failed = true; setSaveMessage("O registro foi enviado, mas um anexo aguarda sincronização: " + mediaError.message); break; }
+        }
+        if (failed) break;
+        for (let index = 0; index < (memory.links || []).length; index++) {
+          const link = memory.links![index];
+          const { error: linkError } = await supabase.from("archive_media").upsert({
+            id: link.id, entry_id: memory.id, media_type: link.media_type, url: link.url, title: link.title, sort_order: memory.attachments.length + index
+          }, { onConflict: "id" });
+          if (linkError) { failed = true; setSaveMessage("Um link aguarda sincronização: " + linkError.message); break; }
+        }
+        if (failed) break;
+        await removeOfflineMemory(memory.id);
+        setEntries(current => current.map(entry => entry.id === memory.id ? { ...entry, localPending: false } : entry));
+      }
+      const remaining = await getOfflineMemories();
+      setPendingCount(remaining.length);
+      if (pending.length && remaining.length === 0) setSaveMessage("Tudo sincronizado. Seu arquivo online está atualizado.");
+    } catch (reason) {
+      setSaveMessage("Sem sincronização por enquanto. Seus registros continuam guardados neste aparelho.");
+    } finally {
+      syncLock.current = false; setSyncing(false);
+    }
   }
 
   function startEditing(entry: Entry) {

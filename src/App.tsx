@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
-import { getOfflineMemories, saveOfflineMemory, removeOfflineMemory, type OfflineMemory } from "./offline";
+import { getOfflineMemories, saveOfflineMemory, removeOfflineMemory, getArchiveSnapshot, saveArchiveSnapshot, saveCachedFile, getCachedFile, type OfflineMemory } from "./offline";
 import "./style.css";
 
 type MediaItem = { id: string; entry_id: string | null; media_type: "image" | "video" | "music" | "audio" | "document" | "file"; url: string; title: string; sort_order?: number; storagePath?: string; localOnly?: boolean };
@@ -225,11 +225,25 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
         if (mediaError) throw mediaError;
         const items = (media || []) as MediaItem[];
+        await saveArchiveSnapshot({ id: "latest", entries: data || [], media: items });
         setEntries(current => { const onlineEntries = (data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, storagePath: item.url.slice("storage://".length), url: "" } : item) })); const local = current.filter(entry => entry.localPending && !onlineEntries.some(item => item.id === entry.id)); return [...onlineEntries, ...local].sort((a,b)=>(a.source_order ?? 0)-(b.source_order ?? 0)); });
         setError("");
       })
-      .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Falha ao carregar o arquivo do banco.");
+      .catch(async (reason: unknown) => {
+        if (!active) return;
+        const snapshot = await getArchiveSnapshot().catch(() => null);
+        if (snapshot) {
+          const cachedEntries = await Promise.all(snapshot.entries.map(async entry => {
+            const mediaItems = await Promise.all(snapshot.media.filter(item => item.entry_id === entry.id).map(async item => {
+              if (!item.url.startsWith("storage://")) return item as MediaItem;
+              const file = await getCachedFile(item.id);
+              return { ...(item as MediaItem), url: file ? URL.createObjectURL(file.blob) : "", localOnly: !!file };
+            }));
+            return { ...(entry as Entry), mediaItems };
+          }));
+          setEntries(current => [...cachedEntries, ...current.filter(entry => entry.localPending)].sort((a,b)=>(a.source_order??0)-(b.source_order??0)));
+          setError("Modo offline: mostrando a última cópia sincronizada neste aparelho.");
+        } else setError(reason instanceof Error ? reason.message : "Arquivo ainda não disponível offline. Abra o site conectado para preparar a cópia.");
       });
     return () => { active = false; };
   }, []);
@@ -247,6 +261,9 @@ export default function App() {
         if (item.localOnly || !item.storagePath && !item.url.startsWith("storage://")) return item;
         const path = item.storagePath || item.url.slice("storage://".length);
         const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 300);
+        if (signed?.signedUrl) {
+          try { const response = await fetch(signed.signedUrl); if (response.ok) await saveCachedFile(item.id, await response.blob(), item.title || "arquivo", "application/octet-stream"); } catch {}
+        }
         return { ...item, storagePath: path, url: signed?.signedUrl || "" };
       }));
       const hydrated = await hydrate(data as MediaItem[] | null);

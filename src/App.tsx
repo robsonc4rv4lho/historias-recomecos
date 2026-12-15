@@ -389,6 +389,14 @@ export default function App() {
           if (linkError) { failed = true; setSaveMessage("Um link aguarda sincronização: " + linkError.message); break; }
         }
         if (failed) break;
+        for (const file of memory.attachments) await saveCachedFile(file.id, file.blob, file.name, file.type);
+        const snapshot = await getArchiveSnapshot();
+        const cachedMedia = [
+          ...memory.attachments.map((file, index) => ({ id: file.id, entry_id: memory.id, media_type: file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : file.type === "application/pdf" ? "document" : "file", url: "storage://" + userId + "/" + memory.id + "/" + file.id + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "-"), title: file.name, sort_order: index })),
+          ...(memory.links || []).map((link, index) => ({ ...link, entry_id: memory.id, sort_order: memory.attachments.length + index }))
+        ];
+        const cachedEntry = { id: memory.id, entry_date: memory.entry_date, title: memory.title, body_html: memory.body_html, movement_index: memory.movement_index, source_order: memory.source_order };
+        await saveArchiveSnapshot({ id: "latest", entries: [...(snapshot?.entries || []).filter(entry => entry.id !== memory.id), cachedEntry], media: [...(snapshot?.media || []).filter(item => item.entry_id !== memory.id), ...cachedMedia] });
         await removeOfflineMemory(memory.id);
         setEntries(current => current.map(entry => entry.id === memory.id ? { ...entry, localPending: false } : entry));
       }

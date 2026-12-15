@@ -132,14 +132,14 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} data-temp-1 style={toneForEntry(entry)}>
       <button className="card-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="data-entrada">{entry.entry_date || "Data não informada"}</span>
-        <span className="titulo-entrada">{entry.title || "Registro sem título"}</span>
+        <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel">
         <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }} />
         {(entry.mediaItems ?? []).length > 0 && <div className="media-list">
           {(entry.mediaItems ?? []).filter(item => item.url).map(item => item.media_type === "image"
             ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
-            : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : "▶"} {item.title}</a>)}
+            : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : item.media_type === "audio" ? "♪" : item.media_type === "document" || item.media_type === "file" ? "↧" : "▶"} {item.title}</a>)}
         </div>}
         {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>Editar esta lembrança</button>}
       </div>
@@ -391,7 +391,7 @@ export default function App() {
     setNewDate(entry.entry_date || "");
     setNewMovement(String(entry.movement_index));
     setNewBody(new DOMParser().parseFromString(entry.body_html || "", "text/html").body.innerText);
-    setNewMediaTitle(""); setNewMediaUrl(""); setNewPhoto(null); setSaveMessage(""); setShowEditor(true);
+    setNewMediaTitle(""); setNewMediaUrl(""); setNewFiles([]); setSaveMessage(""); setShowEditor(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 

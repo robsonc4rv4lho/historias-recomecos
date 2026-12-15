@@ -173,7 +173,7 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newMediaTitle, setNewMediaTitle] = useState("");
   const [newMediaUrl, setNewMediaUrl] = useState("");
-  const [newMediaType, setNewMediaType] = useState<"image" | "video" | "music">("music");
+  const [newMediaType, setNewMediaType] = useState<"video" | "music">("music");
 
 
   useEffect(() => {
@@ -453,6 +453,7 @@ export default function App() {
       </section>
 
       <div className="owner-access">
+        <div className="sync-status"><span className={isOnline ? "sync-dot online" : "sync-dot offline"} />{isOnline ? "Online" : "Offline"} · {pendingCount ? pendingCount + " registro(s) aguardando sincronização" : syncing ? "Sincronizando…" : "Tudo atualizado"}{signedIn && pendingCount > 0 && isOnline && <button type="button" onClick={() => void syncPendingMemories()} disabled={syncing}>{syncing ? "Sincronizando…" : "Sincronizar agora"}</button>}</div>
         {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
         {authMessage && authMode === "closed" && <small role="status">{authMessage}</small>}
       </div>
@@ -483,26 +484,13 @@ export default function App() {
       {signedIn && (
         <section className="editor-area">
           <button className="editor-toggle" type="button" onClick={() => setShowEditor(value => !value)}>
-            {showEditor ? "Fechar editor" : "+ Acrescentar memória"}
+            {showEditor ? "Fechar editor" : "+ Acrescentar memória ou registro"}
           </button>
-          <form className="archive-photo-inline" onSubmit={handleSaveStandalonePhoto}>
-            <label htmlFor="standalone-photo">Adicionar uma fotografia ao arquivo</label>
-            <div className="archive-photo-controls">
-              <input id="standalone-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setStandalonePhoto(e.target.files?.[0] ?? null)} required />
-              <select aria-label="Associar fotografia a uma lembrança (opcional)" value={photoEntryId} onChange={e => setPhotoEntryId(e.target.value)}>
-                <option value="">Sem associar a um texto</option>
-                {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.title || "Registro sem título"}</option>)}
-              </select>
-              <button type="submit" disabled={!standalonePhoto || photoBusy}>{photoBusy ? "Guardando…" : "Guardar foto"}</button>
-            </div>
-            <small>A foto pode acompanhar uma lembrança existente ou permanecer como registro visual, sem título ou texto obrigatório.</small>
-            {saveMessage && <small role="status">{saveMessage}</small>}
-          </form>
           {showEditor && (
             <form className="entry-editor" onSubmit={handleSaveEntry}>
               <h2>{editingId ? "Editar lembrança" : "Novo registro"}</h2>
-              <label htmlFor="new-entry-title">Título</label>
-              <input id="new-entry-title" value={newTitle} onChange={e => setNewTitle(e.target.value)} required />
+              <label htmlFor="new-entry-title">Título (opcional)</label>
+              <input id="new-entry-title" value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="Uma palavra ou frase curta, se quiser" />
               <div className="editor-fields">
                 <div><label htmlFor="new-entry-date">Data</label><input id="new-entry-date" value={newDate} onChange={e => setNewDate(e.target.value)} required /></div>
                 <div><label htmlFor="new-entry-movement">Movimento</label>
@@ -511,9 +499,9 @@ export default function App() {
                   </select>
                 </div>
               </div>
-              <label htmlFor="new-entry-body">Seu texto</label>
-              <textarea id="new-entry-body" rows={12} value={newBody} onChange={e => setNewBody(e.target.value)} placeholder="Escreva aqui. Separe os parágrafos com uma linha em branco." required />
-              <div className="media-editor"><strong>Associar uma mídia (opcional)</strong><label htmlFor="media-kind">Tipo</label><select id="media-kind" value={newMediaType} onChange={e => setNewMediaType(e.target.value as "image" | "video" | "music")}><option value="image">Fotografia / imagem por link</option><option value="video">Vídeo</option><option value="music">Música</option></select><label htmlFor="media-title">Título da mídia</label><input id="media-title" value={newMediaTitle} onChange={e => setNewMediaTitle(e.target.value)} placeholder="Nome da foto, vídeo ou música" /><label htmlFor="media-url">Link da mídia (música, vídeo ou imagem)</label><input id="media-url" type="url" value={newMediaUrl} onChange={e => setNewMediaUrl(e.target.value)} placeholder="https://…" /><label htmlFor="media-photo">Ou enviar uma fotografia privada</label><input id="media-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setNewPhoto(e.target.files?.[0] ?? null)} /><small>Fotografias enviadas ficam privadas e só aparecem para o proprietário.</small></div>
+              <label htmlFor="new-entry-body">Texto (opcional)</label>
+              <textarea id="new-entry-body" rows={8} value={newBody} onChange={e => setNewBody(e.target.value)} placeholder="A memória não precisa de texto. Pode ser apenas uma foto, um áudio, um vídeo ou um arquivo." />
+              <div className="media-editor"><strong>Registros e arquivos (opcional)</strong><label htmlFor="new-entry-files">Importar fotos, vídeos, áudios, PDFs e documentos</label><input id="new-entry-files" type="file" multiple onChange={e => setNewFiles(Array.from(e.target.files || []))} /><small>Até 50 MB por arquivo. A data é obrigatória; título e texto são opcionais. Os arquivos ficam neste aparelho até a sincronização após o login.</small><label htmlFor="media-kind">Ou associar um link</label><select id="media-kind" value={newMediaType} onChange={e => setNewMediaType(e.target.value as "video" | "music")}><option value="video">Vídeo</option><option value="music">Música</option></select><label htmlFor="media-title">Nome do link</label><input id="media-title" value={newMediaTitle} onChange={e => setNewMediaTitle(e.target.value)} placeholder="Opcional" /><label htmlFor="media-url">Endereço do link</label><input id="media-url" type="url" value={newMediaUrl} onChange={e => setNewMediaUrl(e.target.value)} placeholder="https://…" /></div>
               <button type="submit">{editingId ? "Salvar alterações" : "Salvar no arquivo"}</button>
               {editingId && <button type="button" className="editor-cancel" onClick={() => { setEditingId(null); setNewTitle(""); setNewBody(""); setShowEditor(false); }}>Cancelar edição</button>}
               {saveMessage && <small role="status">{saveMessage}</small>}

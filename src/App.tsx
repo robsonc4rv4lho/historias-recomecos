@@ -233,9 +233,12 @@ export default function App() {
         if (!active) return;
         const snapshot = await getArchiveSnapshot().catch(() => null);
         if (snapshot) {
+          const { data: localSession } = await supabase.auth.getSession();
+          const allowPrivateMedia = !!localSession.session;
           const cachedEntries = await Promise.all(snapshot.entries.map(async entry => {
             const mediaItems = await Promise.all(snapshot.media.filter(item => item.entry_id === entry.id).map(async item => {
               if (!item.url.startsWith("storage://")) return item as MediaItem;
+              if (!allowPrivateMedia) return { ...(item as MediaItem), url: "" };
               const file = await getCachedFile(item.id);
               return { ...(item as MediaItem), url: file ? URL.createObjectURL(file.blob) : "", localOnly: !!file };
             }));

@@ -272,7 +272,7 @@ export default function App() {
       if (active) {
         setEntries(current => current.map(entry => entry.localPending ? entry : ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
       }
-    })();
+    })().catch(() => {});
     return () => { active = false; };
   }, [signedIn]);
 

@@ -225,7 +225,7 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
         if (mediaError) throw mediaError;
         const items = (media || []) as MediaItem[];
-        await saveArchiveSnapshot({ id: "latest", entries: data || [], media: items });
+        await saveArchiveSnapshot({ id: "latest", entries: data || [], media: items }).catch(() => {});
         setEntries(current => { const onlineEntries = (data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, storagePath: item.url.slice("storage://".length), url: "" } : item) })); const local = current.filter(entry => entry.localPending && !onlineEntries.some(item => item.id === entry.id)); return [...onlineEntries, ...local].sort((a,b)=>(a.source_order ?? 0)-(b.source_order ?? 0)); });
         setError("");
       })
@@ -261,7 +261,7 @@ export default function App() {
       const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
       if (!active) return;
       const snapshot = await getArchiveSnapshot();
-      if (snapshot) await saveArchiveSnapshot({ ...snapshot, media: data || [] });
+      if (snapshot) await saveArchiveSnapshot({ ...snapshot, media: data || [] }).catch(() => {});
       const hydrate = async (items: MediaItem[] | null) => Promise.all((items || []).map(async item => {
         if (item.localOnly || !item.storagePath && !item.url.startsWith("storage://")) return item;
         const path = item.storagePath || item.url.slice("storage://".length);

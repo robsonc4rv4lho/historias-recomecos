@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
 import "./style.css";
 
-type MediaItem = { id: string; entry_id: string; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number; storagePath?: string };
+type MediaItem = { id: string; entry_id: string | null; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number; storagePath?: string };
 type Entry = {
   id: string;
   entry_date?: string;
@@ -147,6 +147,9 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [standaloneMedia, setStandaloneMedia] = useState<MediaItem[]>([]);
+  const [standalonePhoto, setStandalonePhoto] = useState<File | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [quietTheme, setQuietTheme] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -200,19 +203,27 @@ export default function App() {
   useEffect(() => {
     if (!signedIn) {
       setEntries(current => current.map(entry => ({ ...entry, mediaItems: entry.mediaItems?.map(item => item.storagePath ? { ...item, url: "" } : item) })));
+      setStandaloneMedia([]);
       return;
     }
     let active = true;
     (async () => {
-      const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
-      if (!active || !data) return;
-      const hydrated = await Promise.all((data as MediaItem[]).map(async item => {
+      const [{ data }, { data: independent }] = await Promise.all([
+        supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true }),
+        supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").is("entry_id", null).order("sort_order", { ascending: true }),
+      ]);
+      if (!active) return;
+      const hydrate = async (items: MediaItem[] | null) => Promise.all((items || []).map(async item => {
         if (item.media_type !== "image" || !item.storagePath && !item.url.startsWith("storage://")) return item;
         const path = item.storagePath || item.url.slice("storage://".length);
         const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 300);
         return { ...item, storagePath: path, url: signed?.signedUrl || "" };
       }));
-      if (active) setEntries(current => current.map(entry => ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
+      const [hydrated, hydratedIndependent] = await Promise.all([hydrate(data as MediaItem[] | null), hydrate(independent as MediaItem[] | null)]);
+      if (active) {
+        setEntries(current => current.map(entry => ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
+        setStandaloneMedia(hydratedIndependent);
+      }
     })();
     return () => { active = false; };
   }, [signedIn]);
@@ -244,6 +255,42 @@ export default function App() {
     setAuthBusy(false);
     setAuthMessage(updateError ? "Não foi possível atualizar a senha. Solicite um novo link." : "Senha atualizada. Você já pode continuar.");
     if (!updateError) { setPassword(""); setAuthMode("closed"); }
+  }
+
+  async function handleSaveStandalonePhoto(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!standalonePhoto) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(standalonePhoto.type) || standalonePhoto.size > 12_000_000) {
+      setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB.");
+      return;
+    }
+    setPhotoBusy(true);
+    setSaveMessage("Guardando fotografia…");
+    let storagePath = "";
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) throw new Error("Sua sessão expirou. Entre novamente.");
+      const safeName = standalonePhoto.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      storagePath = `${sessionData.session.user.id}/media/${crypto.randomUUID()}-${safeName}`;
+      const { error: uploadError } = await supabase.storage.from("archive-media").upload(storagePath, standalonePhoto, { contentType: standalonePhoto.type });
+      if (uploadError) throw uploadError;
+      const { data: media, error: mediaError } = await supabase.from("archive_media").insert({
+        entry_id: null, media_type: "image", url: `storage://${storagePath}`, title: standalonePhoto.name, sort_order: 0
+      }).select("id, entry_id, media_type, url, title, sort_order").single();
+      if (mediaError) throw mediaError;
+      const { data: signed, error: signedError } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 300);
+      if (signedError) throw signedError;
+      setStandaloneMedia(current => [{ ...(media as MediaItem), storagePath, url: signed.signedUrl }, ...current]);
+      setStandalonePhoto(null);
+      const input = document.getElementById("standalone-photo") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setSaveMessage("Fotografia guardada no Arquivo Vivo.");
+    } catch (reason) {
+      if (storagePath) await supabase.storage.from("archive-media").remove([storagePath]);
+      setSaveMessage("Não foi possível guardar a fotografia: " + (reason instanceof Error ? reason.message : "erro desconhecido"));
+    } finally {
+      setPhotoBusy(false);
+    }
   }
 
   async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {
@@ -398,6 +445,27 @@ export default function App() {
         </section>
       </div>}
 
+
+      {signedIn && (
+        <section className="standalone-media-area" aria-labelledby="standalone-media-title">
+          <div className="standalone-media-heading">
+            <div><span>ARQUIVO VISUAL</span><h2 id="standalone-media-title">Fotografias</h2><p>Guarde uma imagem sem precisar criar um texto.</p></div>
+          </div>
+          <form className="standalone-photo-form" onSubmit={handleSaveStandalonePhoto}>
+            <label htmlFor="standalone-photo">Escolher fotografia</label>
+            <input id="standalone-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setStandalonePhoto(e.target.files?.[0] ?? null)} required />
+            <small>JPG, PNG, WebP ou GIF · até 12 MB · arquivo privado.</small>
+            <button type="submit" disabled={!standalonePhoto || photoBusy}>{photoBusy ? "Guardando…" : "Guardar fotografia"}</button>
+            {saveMessage && <small role="status">{saveMessage}</small>}
+          </form>
+          {standaloneMedia.length > 0 && <div className="standalone-photo-grid">
+            {standaloneMedia.map(item => <figure key={item.id}>
+              {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title || "Fotografia do arquivo"} loading="lazy" /></a> : <div className="photo-unavailable">Imagem privada</div>}
+              <figcaption>{item.title || "Fotografia"}</figcaption>
+            </figure>)}
+          </div>}
+        </section>
+      )}
 
       {signedIn && (
         <section className="editor-area">

@@ -401,7 +401,7 @@ export default function App() {
           ...(memory.links || []).map((link, index) => ({ ...link, entry_id: memory.id, sort_order: memory.attachments.length + index }))
         ];
         const cachedEntry = { id: memory.id, entry_date: memory.entry_date, title: memory.title, body_html: memory.body_html, movement_index: memory.movement_index, source_order: memory.source_order };
-        await saveArchiveSnapshot({ id: "latest", entries: [...(snapshot?.entries || []).filter(entry => entry.id !== memory.id), cachedEntry], media: [...(snapshot?.media || []).filter(item => item.entry_id !== memory.id), ...cachedMedia] });
+        await saveArchiveSnapshot({ id: "latest", entries: [...(snapshot?.entries || []).filter(entry => entry.id !== memory.id), cachedEntry], media: [...(snapshot?.media || []).filter(item => !cachedMedia.some(next => next.id === item.id)), ...cachedMedia] });
         await removeOfflineMemory(memory.id);
         setEntries(current => current.map(entry => entry.id === memory.id ? { ...entry, localPending: false } : entry));
       }

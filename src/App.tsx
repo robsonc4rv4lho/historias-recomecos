@@ -149,6 +149,7 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [standaloneMedia, setStandaloneMedia] = useState<MediaItem[]>([]);
   const [standalonePhoto, setStandalonePhoto] = useState<File | null>(null);
+  const [photoEntryId, setPhotoEntryId] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [quietTheme, setQuietTheme] = useState(false);
   const [search, setSearch] = useState("");
@@ -275,13 +276,19 @@ export default function App() {
       const { error: uploadError } = await supabase.storage.from("archive-media").upload(storagePath, standalonePhoto, { contentType: standalonePhoto.type });
       if (uploadError) throw uploadError;
       const { data: media, error: mediaError } = await supabase.from("archive_media").insert({
-        entry_id: null, media_type: "image", url: `storage://${storagePath}`, title: standalonePhoto.name, sort_order: 0
+        entry_id: photoEntryId || null, media_type: "image", url: "storage://" + storagePath, title: standalonePhoto.name, sort_order: 0
       }).select("id, entry_id, media_type, url, title, sort_order").single();
       if (mediaError) throw mediaError;
       const { data: signed, error: signedError } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 300);
       if (signedError) throw signedError;
-      setStandaloneMedia(current => [{ ...(media as MediaItem), storagePath, url: signed.signedUrl }, ...current]);
+      const savedPhoto = { ...(media as MediaItem), storagePath, url: signed.signedUrl };
+      if (photoEntryId) {
+        setEntries(current => current.map(entry => entry.id === photoEntryId ? { ...entry, mediaItems: [...(entry.mediaItems || []), savedPhoto] } : entry));
+      } else {
+        setStandaloneMedia(current => [savedPhoto, ...current]);
+      }
       setStandalonePhoto(null);
+      setPhotoEntryId("");
       const input = document.getElementById("standalone-photo") as HTMLInputElement | null;
       if (input) input.value = "";
       setSaveMessage("Fotografia guardada no Arquivo Vivo.");
@@ -446,32 +453,26 @@ export default function App() {
       </div>}
 
 
-      {signedIn && (
-        <section className="standalone-media-area" aria-labelledby="standalone-media-title">
-          <div className="standalone-media-heading">
-            <div><span>ARQUIVO VISUAL</span><h2 id="standalone-media-title">Fotografias</h2><p>Guarde uma imagem sem precisar criar um texto.</p></div>
-          </div>
-          <form className="standalone-photo-form" onSubmit={handleSaveStandalonePhoto}>
-            <label htmlFor="standalone-photo">Escolher fotografia</label>
-            <input id="standalone-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setStandalonePhoto(e.target.files?.[0] ?? null)} required />
-            <small>JPG, PNG, WebP ou GIF · até 12 MB · arquivo privado.</small>
-            <button type="submit" disabled={!standalonePhoto || photoBusy}>{photoBusy ? "Guardando…" : "Guardar fotografia"}</button>
-            {saveMessage && <small role="status">{saveMessage}</small>}
-          </form>
-          {standaloneMedia.length > 0 && <div className="standalone-photo-grid">
-            {standaloneMedia.map(item => <figure key={item.id}>
-              {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title || "Fotografia do arquivo"} loading="lazy" /></a> : <div className="photo-unavailable">Imagem privada</div>}
-              <figcaption>{item.title || "Fotografia"}</figcaption>
-            </figure>)}
-          </div>}
-        </section>
-      )}
+
 
       {signedIn && (
         <section className="editor-area">
           <button className="editor-toggle" type="button" onClick={() => setShowEditor(value => !value)}>
             {showEditor ? "Fechar editor" : "+ Acrescentar memória"}
           </button>
+          <form className="archive-photo-inline" onSubmit={handleSaveStandalonePhoto}>
+            <label htmlFor="standalone-photo">Adicionar uma fotografia ao arquivo</label>
+            <div className="archive-photo-controls">
+              <input id="standalone-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setStandalonePhoto(e.target.files?.[0] ?? null)} required />
+              <select aria-label="Associar fotografia a uma lembrança (opcional)" value={photoEntryId} onChange={e => setPhotoEntryId(e.target.value)}>
+                <option value="">Sem associar a um texto</option>
+                {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.title || "Registro sem título"}</option>)}
+              </select>
+              <button type="submit" disabled={!standalonePhoto || photoBusy}>{photoBusy ? "Guardando…" : "Guardar foto"}</button>
+            </div>
+            <small>A foto pode acompanhar uma lembrança existente ou permanecer como registro visual, sem título ou texto obrigatório.</small>
+            {saveMessage && <small role="status">{saveMessage}</small>}
+          </form>
           {showEditor && (
             <form className="entry-editor" onSubmit={handleSaveEntry}>
               <h2>{editingId ? "Editar lembrança" : "Novo registro"}</h2>
@@ -547,6 +548,12 @@ export default function App() {
                 )}
                 {movementEntries.map((entry) => (
                   <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
+                ))}
+                {index === 5 && standaloneMedia.map(item => (
+                  <article className="cartao-sentimento archive-photo-card" key={item.id}>
+                    <span className="data-entrada">REGISTRO VISUAL</span>
+                    {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt="Fotografia guardada no arquivo" loading="lazy" /></a>}
+                  </article>
                 ))}
               </div>
             </section>

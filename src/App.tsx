@@ -562,12 +562,7 @@ export default function App() {
                 {movementEntries.map((entry) => (
                   <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
                 ))}
-                {index === 5 && standaloneMedia.map(item => (
-                  <article className="cartao-sentimento archive-photo-card" key={item.id}>
-                    <span className="data-entrada">REGISTRO VISUAL</span>
-                    {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt="Fotografia guardada no arquivo" loading="lazy" /></a>}
-                  </article>
-                ))}
+
               </div>
             </section>
           );

@@ -213,7 +213,7 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => { if (signedIn && isOnline) void syncPendingMemories(); }, [signedIn, isOnline]);
+  useEffect(() => { if (signedIn && isOnline && pendingCount > 0) void syncPendingMemories(); }, [signedIn, isOnline, pendingCount]);
 
   useEffect(() => {
     let active = true;

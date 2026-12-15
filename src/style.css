@@ -754,3 +754,11 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 .archive-photo-card{padding:22px!important}
 .archive-photo-card img{display:block;width:100%;max-height:560px;object-fit:contain;margin-top:14px;border-radius:12px}
 @media(max-width:600px){.archive-photo-controls{align-items:stretch;flex-direction:column}.archive-photo-controls select,.archive-photo-controls button{width:100%}}
+
+
+/* Estado da conexão e sincronização do Arquivo Vivo */
+.sync-status{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px auto 14px;color:#c7c2b9;font:500 .78rem var(--fonte-sans);text-align:center}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#b4775d}
+.sync-dot.online{background:#78a98b;box-shadow:0 0 0 4px rgba(120,169,139,.12)}
+.sync-dot.offline{background:#d49a58;box-shadow:0 0 0 4px rgba(212,154,88,.12)}
+.sync-status button{border:1px solid rgba(200,161,107,.4);border-radius:99px;padding:6px 12px;background:rgba(200,161,107,.1);color:#e0c49e;font:600 .75rem var(--fonte-sans);cursor:pointer}

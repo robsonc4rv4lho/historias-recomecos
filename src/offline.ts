@@ -1,7 +1,7 @@
 export type OfflineAttachment = { id: string; name: string; type: string; size: number; blob: Blob };
 export type OfflineMemory = {
   id: string; entry_date: string; title: string | null; body_html: string | null;
-  movement_index: number; source_order: number; attachments: OfflineAttachment[];
+  movement_index: number; source_order: number; attachments: OfflineAttachment[]; links?: { id: string; title: string; url: string; media_type: "video" | "music" }[];
 };
 
 const DB_NAME = "arquivo-vivo-offline";

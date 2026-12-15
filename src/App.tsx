@@ -237,26 +237,21 @@ export default function App() {
   useEffect(() => {
     if (!signedIn) {
       setEntries(current => current.map(entry => ({ ...entry, mediaItems: entry.mediaItems?.map(item => item.storagePath ? { ...item, url: "" } : item) })));
-      setStandaloneMedia([]);
       return;
     }
     let active = true;
     (async () => {
-      const [{ data }, { data: independent }] = await Promise.all([
-        supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true }),
-        supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").is("entry_id", null).order("sort_order", { ascending: true }),
-      ]);
+      const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
       if (!active) return;
       const hydrate = async (items: MediaItem[] | null) => Promise.all((items || []).map(async item => {
-        if (item.media_type !== "image" || !item.storagePath && !item.url.startsWith("storage://")) return item;
+        if (item.localOnly || !item.storagePath && !item.url.startsWith("storage://")) return item;
         const path = item.storagePath || item.url.slice("storage://".length);
         const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 300);
         return { ...item, storagePath: path, url: signed?.signedUrl || "" };
       }));
-      const [hydrated, hydratedIndependent] = await Promise.all([hydrate(data as MediaItem[] | null), hydrate(independent as MediaItem[] | null)]);
+      const hydrated = await hydrate(data as MediaItem[] | null);
       if (active) {
-        setEntries(current => current.map(entry => ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
-        setStandaloneMedia(hydratedIndependent);
+        setEntries(current => current.map(entry => entry.localPending ? entry : ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
       }
     })();
     return () => { active = false; };

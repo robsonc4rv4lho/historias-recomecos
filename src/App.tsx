@@ -182,8 +182,38 @@ export default function App() {
       setSignedIn(!!session);
       if (event === "PASSWORD_RECOVERY") setAuthMode("update");
     });
-    return () => listener.subscription.unsubscribe();
+    const online = () => setIsOnline(true);
+    const offline = () => setIsOnline(false);
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    return () => {
+      listener.subscription.unsubscribe();
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+    };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    getOfflineMemories().then(items => {
+      if (!active) return;
+      const localEntries: Entry[] = items.map(memory => ({
+        id: memory.id, entry_date: memory.entry_date, title: memory.title || undefined,
+        body_html: memory.body_html || undefined, movement_index: memory.movement_index,
+        source_order: memory.source_order, localPending: true,
+        mediaItems: memory.attachments.map(file => ({
+          id: file.id, entry_id: memory.id,
+          media_type: file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : file.type === "application/pdf" ? "document" : "file",
+          url: URL.createObjectURL(file.blob), title: file.name, localOnly: true
+        }))
+      }));
+      setEntries(current => [...current.filter(entry => !localEntries.some(local => local.id === entry.id)), ...localEntries].sort((x,y)=>(x.source_order??0)-(y.source_order??0)));
+      setPendingCount(items.length);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => { if (signedIn && isOnline) void syncPendingMemories(); }, [signedIn, isOnline]);
 
   useEffect(() => {
     let active = true;

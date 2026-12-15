@@ -742,20 +742,15 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 @media(prefers-reduced-motion:reduce){.inspiration-card img{transition:none}}
 
 
-/* Fotografias independentes — Arquivo Visual */
-.standalone-media-area{max-width:1120px;margin:0 auto 36px;padding:26px;border:1px solid rgba(200,161,107,.2);border-radius:22px;background:rgba(17,20,27,.72);color:#e9e4dc}
-.standalone-media-heading span{color:#c9a16f;font:700 .65rem var(--fonte-sans);letter-spacing:2.5px}
-.standalone-media-heading h2{margin:8px 0;color:#f0eee8;font:500 clamp(1.8rem,4vw,2.8rem) var(--fonte-titulo)}
-.standalone-media-heading p{margin:0;color:#aeb0b5;font:400 .95rem/1.6 var(--fonte-sans)}
-.standalone-photo-form{display:grid;gap:9px;margin-top:20px;padding:18px;border:1px dashed rgba(201,161,111,.35);border-radius:14px}
-.standalone-photo-form label{color:#d9c5a8;font:600 .86rem var(--fonte-sans)}
-.standalone-photo-form input{max-width:100%;color:#d5d2cd;font:400 .82rem var(--fonte-sans)}
-.standalone-photo-form small{color:#aeb0b5;font:400 .76rem/1.5 var(--fonte-sans)}
-.standalone-photo-form button{justify-self:start;margin-top:5px;padding:12px 18px;border:0;border-radius:999px;background:#c9a16f;color:#211b16;font:700 .84rem var(--fonte-sans);cursor:pointer}
-.standalone-photo-form button:disabled{opacity:.45;cursor:not-allowed}
-.standalone-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:22px}
-.standalone-photo-grid figure{min-width:0;margin:0}
-.standalone-photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1px solid rgba(255,255,255,.12);border-radius:12px}
-.standalone-photo-grid figcaption{overflow:hidden;margin-top:7px;color:#c8b8a0;font:500 .72rem/1.4 var(--fonte-sans);text-overflow:ellipsis;white-space:nowrap}
-.photo-unavailable{display:grid;aspect-ratio:1;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#151922;color:#9b9da3;font:.75rem var(--fonte-sans)}
-@media(max-width:600px){.standalone-media-area{padding:19px;border-radius:18px}.standalone-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Fotografia como parte do fluxo editorial do diário */
+.archive-photo-inline{display:grid;gap:9px;margin:14px 0 24px;padding:15px 0;border-top:1px solid rgba(200,161,107,.18);border-bottom:1px solid rgba(200,161,107,.18)}
+.archive-photo-inline>label{color:#d9c5a8;font:600 .86rem var(--fonte-sans)}
+.archive-photo-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.archive-photo-controls input{flex:1;min-width:180px;color:#d5d2cd;font:400 .8rem var(--fonte-sans)}
+.archive-photo-controls select{min-width:180px;max-width:100%;padding:10px 12px;border:1px solid rgba(125,145,170,.3);border-radius:8px;background:#11151e;color:#eee9e1;font:400 .82rem var(--fonte-sans)}
+.archive-photo-controls button{padding:11px 16px;border:1px solid rgba(200,161,107,.42);border-radius:999px;background:rgba(200,161,107,.1);color:#e2c49b;font:700 .8rem var(--fonte-sans);cursor:pointer}
+.archive-photo-controls button:disabled{opacity:.45;cursor:not-allowed}
+.archive-photo-inline small{color:#aeb0b5;font:400 .75rem/1.5 var(--fonte-sans)}
+.archive-photo-card{padding:22px!important}
+.archive-photo-card img{display:block;width:100%;max-height:560px;object-fit:contain;margin-top:14px;border-radius:12px}
+@media(max-width:600px){.archive-photo-controls{align-items:stretch;flex-direction:column}.archive-photo-controls select,.archive-photo-controls button{width:100%}}

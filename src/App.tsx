@@ -225,7 +225,7 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
         if (mediaError) throw mediaError;
         const items = (media || []) as MediaItem[];
-        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, storagePath: item.url.slice("storage://".length), url: "" } : item) })));
+        setEntries(current => { const onlineEntries = (data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, storagePath: item.url.slice("storage://".length), url: "" } : item) })); const local = current.filter(entry => entry.localPending && !onlineEntries.some(item => item.id === entry.id)); return [...onlineEntries, ...local].sort((a,b)=>(a.source_order ?? 0)-(b.source_order ?? 0)); });
         setError("");
       })
       .catch((reason: unknown) => {
@@ -481,7 +481,7 @@ export default function App() {
 
 
 
-      {signedIn && (
+      {(signedIn || !isOnline) && (
         <section className="editor-area">
           <button className="editor-toggle" type="button" onClick={() => setShowEditor(value => !value)}>
             {showEditor ? "Fechar editor" : "+ Acrescentar memória ou registro"}

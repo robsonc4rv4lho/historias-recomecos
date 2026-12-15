@@ -257,6 +257,8 @@ export default function App() {
     (async () => {
       const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
       if (!active) return;
+      const snapshot = await getArchiveSnapshot();
+      if (snapshot) await saveArchiveSnapshot({ ...snapshot, media: data || [] });
       const hydrate = async (items: MediaItem[] | null) => Promise.all((items || []).map(async item => {
         if (item.localOnly || !item.storagePath && !item.url.startsWith("storage://")) return item;
         const path = item.storagePath || item.url.slice("storage://".length);

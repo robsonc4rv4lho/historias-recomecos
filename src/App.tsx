@@ -149,10 +149,11 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [standaloneMedia, setStandaloneMedia] = useState<MediaItem[]>([]);
-  const [standalonePhoto, setStandalonePhoto] = useState<File | null>(null);
-
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+  const syncLock = useRef(false);
   const [quietTheme, setQuietTheme] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");

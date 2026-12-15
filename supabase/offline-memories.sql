@@ -28,15 +28,7 @@ alter table public.archive_media
 
 update storage.buckets
 set file_size_limit = 52428800,
-    allowed_mime_types = array[
-      'image/jpeg','image/png','image/webp','image/gif',
-      'video/mp4','video/webm','video/quicktime',
-      'audio/mpeg','audio/mp4','audio/wav','audio/ogg','audio/webm',
-      'application/pdf','text/plain','text/markdown',
-      'application/zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-    ]
+    allowed_mime_types = null
 where id = 'archive-media';
 
 commit;

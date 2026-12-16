@@ -16,7 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,7 +24,7 @@ jobs:
         run: |
           npm install
           npm run build
-      - name: Generate Android project
+      - name: Add Capacitor Android and sync
         run: |
           npx cap add android
           npx cap sync android
@@ -33,7 +32,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

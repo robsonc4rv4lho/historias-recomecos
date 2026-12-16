@@ -1,4 +1,4 @@
-name: Build Arquivo Vivo Android APK
+name: Build Histórias, Passos e Recomeços Android APK
 
 on:
   push:
@@ -29,6 +29,14 @@ jobs:
         run: CAPACITOR_BUILD=1 npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Generate Android icons and splash screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p assets
+          rsvg-convert -w 1024 -h 1024 public/icon.svg > assets/icon.png
+          cp assets/icon.png assets/splash.png
+          npx capacitor-assets generate --android
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build installable APK
@@ -36,19 +44,20 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../historias-passos-e-recomecos.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: arquivo-vivo-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: historias-passos-e-recomecos-apk
+          path: historias-passos-e-recomecos.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Arquivo Vivo Android ${{ github.run_number }}
+          name: Histórias, Passos e Recomeços — Android ${{ github.run_number }}
           generate_release_notes: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: historias-passos-e-recomecos.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

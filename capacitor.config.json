@@ -1,6 +1,6 @@
 {
   "appId": "com.robsoncarvalho.arquivovivo",
-  "appName": "Arquivo Vivo",
+  "appName": "Histórias",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {

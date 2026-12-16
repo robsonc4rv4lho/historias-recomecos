@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
 import { getOfflineMemories, saveOfflineMemory, removeOfflineMemory, getArchiveSnapshot, saveArchiveSnapshot, saveCachedFile, getCachedFile, type OfflineMemory } from "./offline";
@@ -292,7 +293,7 @@ export default function App() {
     event.preventDefault();
     if (!email.trim()) { setAuthMessage("Informe seu e-mail para receber o link."); return; }
     setAuthBusy(true); setAuthMessage("Enviando link de recuperação…");
-    const recoveryUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
+    const recoveryUrl = Capacitor.isNativePlatform() ? "https://robsonc4rv4lho.github.io/historias-recomecos/" : `${window.location.origin}${import.meta.env.BASE_URL}`;
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryUrl });
     setAuthBusy(false);
     setAuthMessage(resetError ? `Não foi possível enviar o link: ${resetError.message}` : "Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.");

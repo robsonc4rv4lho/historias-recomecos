@@ -31,10 +31,9 @@ jobs:
         run: npx cap add android
       - name: Generate Android icons and splash screen
         run: |
-          sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
+          python -m pip install --user cairosvg
           mkdir -p assets
-          rsvg-convert -w 1024 -h 1024 public/icon.svg > assets/icon.png
+          python -c "import cairosvg; cairosvg.svg2png(url='public/icon.svg', write_to='assets/icon.png', output_width=1024, output_height=1024)"
           cp assets/icon.png assets/splash.png
           npx capacitor-assets generate --android
       - name: Sync Capacitor

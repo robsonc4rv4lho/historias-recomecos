@@ -512,9 +512,9 @@ export default function App() {
         <div className="archive-header-foot"><span>MEMÓRIA EM CONSTRUÇÃO</span><span>01 — ∞</span></div>
       </header>
       <section className="archive-atmosphere" aria-label="Imagens do arquivo">
-        <figure><img src="/_cdn/static/a51af66c-bcd7-490e-92e5-8113964fdd9d.png" alt="Luz atravessando uma janela" /><figcaption>o que a luz alcança</figcaption></figure>
-        <figure><img src="/_cdn/static/8d5ab101-33b7-40ed-a66d-7e8a2bfe62c9.png" alt="Caminho ao entardecer" /><figcaption>o caminho que continua</figcaption></figure>
-        <figure><img src="/_cdn/static/025c37a3-208a-4f5e-8e7c-d5bb61c80a21.png" alt="Caderno sob uma luz quente" /><figcaption>o que merece permanecer</figcaption></figure>
+        <figure><img src="https://floot.com/_cdn/static/a51af66c-bcd7-490e-92e5-8113964fdd9d.png" alt="Luz atravessando uma janela" /><figcaption>o que a luz alcança</figcaption></figure>
+        <figure><img src="https://floot.com/_cdn/static/8d5ab101-33b7-40ed-a66d-7e8a2bfe62c9.png" alt="Caminho ao entardecer" /><figcaption>o caminho que continua</figcaption></figure>
+        <figure><img src="https://floot.com/_cdn/static/025c37a3-208a-4f5e-8e7c-d5bb61c80a21.png" alt="Caderno sob uma luz quente" /><figcaption>o que merece permanecer</figcaption></figure>
       </section>
 
       {authMode !== "closed" && <div className="auth-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && authMode !== "update") setAuthMode("closed"); }}>

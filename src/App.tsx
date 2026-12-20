@@ -10,6 +10,9 @@ type Entry = {
   id: string;
   entry_date?: string;
   event_date?: string | null;
+  keep_created_at?: string | null;
+  keep_updated_at?: string | null;
+  source_platform?: string | null;
   title?: string;
   body_html?: string;
   movement_index: number;
@@ -22,6 +25,10 @@ function entryTimestamp(entry: Entry): number | null {
   if (entry.event_date && /^\d{4}-\d{2}-\d{2}$/.test(entry.event_date)) {
     const value = Date.parse(entry.event_date + "T12:00:00");
     if (Number.isFinite(value)) return value;
+  }
+  if (entry.source_platform === "Google Keep" && entry.keep_created_at) {
+    const created = Date.parse(entry.keep_created_at);
+    if (Number.isFinite(created)) return created;
   }
   const raw = (entry.entry_date || "").trim();
   const numeric = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
@@ -236,8 +243,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    supabase.from("archive_entries").select("id, entry_date, event_date, title, body_html, movement_index, source_order")
-      .order("source_order", { ascending: true })
+    supabase.from("archive_entries").select("id, entry_date, event_date, keep_created_at, keep_updated_at, source_platform, title, body_html, movement_index, source_order")
       .then(async ({ data, error: queryError }) => {
         if (!active) return;
         if (queryError) throw queryError;
@@ -460,6 +466,9 @@ export default function App() {
         if (dateA !== null && dateB !== null && dateA !== dateB) return readingOrder === "oldest" ? dateA - dateB : dateB - dateA;
         if (dateA !== null && dateB === null) return -1;
         if (dateA === null && dateB !== null) return 1;
+        const createdA = a.keep_created_at ? Date.parse(a.keep_created_at) : null;
+        const createdB = b.keep_created_at ? Date.parse(b.keep_created_at) : null;
+        if (createdA !== null && createdB !== null && createdA !== createdB) return readingOrder === "oldest" ? createdA - createdB : createdB - createdA;
         return (a.source_order ?? 0) - (b.source_order ?? 0);
       });
   }, [entries, search, activeMovement, readingOrder]);
@@ -620,11 +629,9 @@ export default function App() {
       <div className="container-diario">
         {activeMovement === "all" ? (
           <>
-            {readingOrder === "oldest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
             {filteredEntries.map((entry) => (
               <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} showMovement />
             ))}
-            {readingOrder === "newest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
           </>
         ) : (
           <section className="movimento">
@@ -633,15 +640,22 @@ export default function App() {
               <h2 className="movimento-titulo">{movements[activeMovement - 1]}</h2>
             </header>
             <div className="movimento-cards">
-              {activeMovement === 1 && readingOrder === "oldest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
               {filteredEntries.map((entry) => (
                 <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
               ))}
-              {activeMovement === 1 && readingOrder === "newest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
             </div>
           </section>
         )}
       </div>
+
+      <section className="archive-tcc" aria-label="Documento acadêmico preservado">
+        <div className="archive-section-heading">
+          <span>DOCUMENTO PRESERVADO</span>
+          <h2>Trabalho de conclusão de curso</h2>
+          <p>PRODUÇÃO ACADÊMICA · 2014</p>
+        </div>
+        <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />
+      </section>
     </>
   );
 }

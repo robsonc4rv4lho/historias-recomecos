@@ -129,13 +129,14 @@ function toneForEntry(entry: Entry): CSSProperties {
 
 function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean; onEdit: (entry: Entry) => void }) {
   const [open, setOpen] = useState(false);
+  const contentId = `entry-content-${entry.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} data-temp-1 style={toneForEntry(entry)}>
-      <button className="card-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
         <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
-      <div className="conteudo-expansivel">
+      <div className="conteudo-expansivel" id={contentId}>
         <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }} />
         {(entry.mediaItems ?? []).length > 0 && <div className="media-list">
           {(entry.mediaItems ?? []).filter(item => item.url).map(item => item.media_type === "image"
@@ -433,7 +434,7 @@ export default function App() {
   }
 
   const filteredEntries = useMemo(() => {
-    const normalize = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const term = normalize(search.trim());
     return entries
       .filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)))
@@ -547,29 +548,35 @@ export default function App() {
         </section>
       )}
 
-      <nav className="movement-nav" aria-label="Filtrar por movimento">
-        <button type="button" className={activeMovement === "all" ? "active" : ""} onClick={() => setActiveMovement("all")}>Todos os movimentos</button>
-        {movements.map((movement, index) => <button type="button" key={movement} className={activeMovement === index + 1 ? "active" : ""} onClick={() => setActiveMovement(index + 1)}>{String(index + 1).padStart(2, "0")} · {movement}</button>)}
-      </nav>
-
-      <div className="archive-tools">
-        <div className="archive-reading-order">
-          <label htmlFor="archive-reading-order">Ordem de leitura</label>
-          <select id="archive-reading-order" value={readingOrder} onChange={event => setReadingOrder(event.target.value as "oldest" | "newest")}>
-            <option value="oldest">Dos mais antigos para os mais recentes</option>
-            <option value="newest">Dos mais recentes para os mais antigos</option>
-          </select>
+      <section className="archive-controls" aria-label="Encontrar lembranças">
+        <div className="archive-tools">
+          <div className="archive-search">
+            <label htmlFor="archive-search">Buscar no arquivo</label>
+            <div className="archive-search-field">
+              <input
+                id="archive-search"
+                type="search"
+                placeholder="Busque por título, data ou palavra..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                autoComplete="off"
+              />
+              {search && <button type="button" className="clear-search" onClick={() => setSearch("")} aria-label="Limpar busca">Limpar</button>}
+            </div>
+          </div>
+          <div className="archive-reading-order">
+            <label htmlFor="archive-reading-order">Como deseja ler?</label>
+            <select id="archive-reading-order" value={readingOrder} onChange={event => setReadingOrder(event.target.value as "oldest" | "newest")}>
+              <option value="oldest">Do mais antigo para o mais recente</option>
+              <option value="newest">Do mais recente para o mais antigo</option>
+            </select>
+          </div>
         </div>
-        <label htmlFor="archive-search">Buscar no arquivo</label>
-        <input
-          id="archive-search"
-          type="search"
-          placeholder="Título, data ou palavra da lembrança"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          autoComplete="off"
-        />
-      </div>
+        <nav className="movement-nav" aria-label="Filtrar por movimento">
+          <button type="button" aria-pressed={activeMovement === "all"} className={activeMovement === "all" ? "active" : ""} onClick={() => setActiveMovement("all")}>Todos os movimentos</button>
+          {movements.map((movement, index) => <button type="button" key={movement} aria-pressed={activeMovement === index + 1} className={activeMovement === index + 1 ? "active" : ""} onClick={() => setActiveMovement(index + 1)}>{String(index + 1).padStart(2, "0")} · {movement}</button>)}
+        </nav>
+      </section>
 
       <div className={error ? "archive-status archive-error" : "archive-status"} role="status" aria-live="polite">
         {error || (entries.length ? `${filteredEntries.length} de ${entries.length} registros no arquivo.` : "Abrindo o arquivo histórico…")}
@@ -580,6 +587,15 @@ export default function App() {
         <h2>O fio da memória</h2>
         <p>{entries.length ? `${entries.length} REGISTROS` : "CARREGANDO REGISTROS"}</p>
       </div>
+
+      {entries.length > 0 && filteredEntries.length === 0 ? (
+        <section className="archive-empty" aria-live="polite">
+          <span>AINDA NÃO ENCONTRAMOS ESSA LEMBRANÇA</span>
+          <h2>Nenhum resultado por aqui.</h2>
+          <p>Tente outra palavra ou volte a mostrar todos os movimentos.</p>
+          <button type="button" onClick={() => { setSearch(""); setActiveMovement("all"); }}>Limpar filtros</button>
+        </section>
+      ) : null}
 
       <div className="container-diario">
         {(readingOrder === "oldest" ? movements : [...movements].reverse()).map((movement) => {
@@ -592,7 +608,7 @@ export default function App() {
             <section className="movimento" key={movement} hidden={!movementEntries.length}>
               <header className="movimento-cabecalho">
                 <span className="movimento-numero">
-                  MOVIMENTO {String(index + 1).padStart(2, "0")}
+                  MOVIMENTO {String(movementIndex + 1).padStart(2, "0")}
                 </span>
                 <h2 className="movimento-titulo">{movement}</h2>
               </header>

@@ -486,18 +486,6 @@ export default function App() {
 
   return (
     <>
-      <div className="fundo-abstrato" aria-hidden="true">
-        <span className="forma linha l1" /><span className="forma linha l2" />
-        <span className="forma linha l3" /><span className="forma linha l4" />
-        <span className="forma circulo c1" /><span className="forma circulo c2" />
-        <span className="forma circulo c3" /><span className="forma circulo c4" />
-        <span className="forma ring r1" /><span className="forma ring r2" />
-        <span className="forma ring r3" /><span className="forma bloco b1" />
-        <span className="forma bloco b2" /><span className="forma ponto p1" />
-        <span className="forma ponto p2" /><span className="forma ponto p3" />
-        <span className="forma ponto p4" />
-      </div>
-
       <header className="archive-hero">
         <div className="archive-meta">
           <span>ARQUIVO PESSOAL · 2014—2026</span>
@@ -511,21 +499,6 @@ export default function App() {
         <p className="archive-intro">Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
         <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>
-
-      <section className="memory-inspiration" aria-label="Imagens que inspiram este arquivo">
-        <div className="inspiration-card inspiration-light">
-          <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=85" alt="Luz do sol atravessando uma janela entre árvores" />
-          <span>o que a luz alcança</span>
-        </div>
-        <div className="inspiration-card inspiration-path">
-          <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85" alt="Caminho aberto em uma paisagem ao entardecer" />
-          <span>o caminho que continua</span>
-        </div>
-        <div className="inspiration-card inspiration-keep">
-          <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85" alt="Caderno e caneta sobre uma mesa" />
-          <span>o que merece permanecer</span>
-        </div>
-      </section>
 
       <div className="owner-access">
         <div className="sync-status"><span className={isOnline ? "sync-dot online" : "sync-dot offline"} />{isOnline ? "Online" : "Offline"} · {pendingCount ? pendingCount + " registro(s) aguardando sincronização" : syncing ? "Sincronizando…" : "Tudo atualizado"}{signedIn && pendingCount > 0 && isOnline && <button type="button" onClick={() => void syncPendingMemories()} disabled={syncing}>{syncing ? "Sincronizando…" : "Sincronizar agora"}</button>}</div>

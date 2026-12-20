@@ -504,34 +504,18 @@ export default function App() {
     <>
       {/* Linha cronológica com datas de criação, atualização e acontecimento preservadas. */}
       <header className="archive-hero">
-        <div className="archive-meta">
-          <span>ARQUIVO VIVO · 2014—2026</span>
-          <span className="archive-live"><i /> EM MOVIMENTO</span>
-        </div>
+        <div className="archive-meta"><span>ARQUIVO PESSOAL · 2014—2026</span><span className="archive-live"><i /> EM MOVIMENTO</span></div>
         <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar.</p>
         <h1><span>Histórias,</span><span>Passos</span><em>e Recomeços.</em></h1>
-        <blockquote className="archive-manifesto">
-          Este diário não é um registro de dor. É um testemunho de que você continuou caminhando, aprendendo e encontrando luz e leveza pelo caminho.
-        </blockquote>
+        <blockquote className="archive-manifesto">O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.</blockquote>
         <p className="archive-intro">Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
-        <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
+        <div className="archive-header-foot"><span>MEMÓRIA EM CONSTRUÇÃO</span><span>01 — ∞</span></div>
       </header>
-
-      <section className="archive-tcc" aria-label="Documento acadêmico preservado">
-        <div className="archive-section-heading">
-          <span>DESTAQUE PRINCIPAL DO ARQUIVO</span>
-          <h2>Trabalho de conclusão de curso</h2>
-          <p>PRODUÇÃO ACADÊMICA · 2014</p>
-        </div>
-        <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc + tccLegacy }} />
-        <p className="tcc-full-link"><a href="./tcc-integral.html">Ler o trabalho completo · 44 páginas</a></p>
+      <section className="archive-atmosphere" aria-label="Imagens do arquivo">
+        <figure><img src="/_cdn/static/a51af66c-bcd7-490e-92e5-8113964fdd9d.png" alt="Luz atravessando uma janela" /><figcaption>o que a luz alcança</figcaption></figure>
+        <figure><img src="/_cdn/static/8d5ab101-33b7-40ed-a66d-7e8a2bfe62c9.png" alt="Caminho ao entardecer" /><figcaption>o caminho que continua</figcaption></figure>
+        <figure><img src="/_cdn/static/025c37a3-208a-4f5e-8e7c-d5bb61c80a21.png" alt="Caderno sob uma luz quente" /><figcaption>o que merece permanecer</figcaption></figure>
       </section>
-
-      <div className="owner-access">
-        <div className="sync-status"><span className={isOnline ? "sync-dot online" : "sync-dot offline"} />{isOnline ? "Online" : "Offline"} · {pendingCount ? pendingCount + " registro(s) aguardando sincronização" : syncing ? "Sincronizando…" : "Tudo atualizado"}{signedIn && pendingCount > 0 && isOnline && <button type="button" onClick={() => void syncPendingMemories()} disabled={syncing}>{syncing ? "Sincronizando…" : "Sincronizar agora"}</button>}</div>
-        {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
-        {authMessage && authMode === "closed" && <small role="status">{authMessage}</small>}
-      </div>
 
       {authMode !== "closed" && <div className="auth-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && authMode !== "update") setAuthMode("closed"); }}>
         <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
@@ -624,6 +608,11 @@ export default function App() {
         <h2>O fio da memória</h2>
         <p>{entries.length ? `${entries.length} REGISTROS` : "CARREGANDO REGISTROS"}</p>
       </div>
+      <section className="archive-tcc" aria-label="Trabalho de conclusão de curso">
+        <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc + tccLegacy }} />
+        <p className="tcc-full-link"><a href="./tcc-integral.html">Ler o trabalho completo · 44 páginas</a></p>
+      </section>
+
 
       {entries.length > 0 && filteredEntries.length === 0 ? (
         <section className="archive-empty" aria-live="polite">
@@ -657,6 +646,11 @@ export default function App() {
         )}
       </div>
 
+      <details className="archive-owner-panel"><summary>Área do proprietário</summary><div className="owner-access">
+        <div className="sync-status"><span className={isOnline ? "sync-dot online" : "sync-dot offline"} />{isOnline ? "Online" : "Offline"} · {pendingCount ? pendingCount + " registro(s) aguardando sincronização" : syncing ? "Sincronizando…" : "Tudo atualizado"}{signedIn && pendingCount > 0 && isOnline && <button type="button" onClick={() => void syncPendingMemories()} disabled={syncing}>{syncing ? "Sincronizando…" : "Sincronizar agora"}</button>}</div>
+        {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
+        {authMessage && authMode === "closed" && <small role="status">{authMessage}</small>}
+      </div></details>
 
     </>
   );

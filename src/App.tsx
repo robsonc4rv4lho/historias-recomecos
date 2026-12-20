@@ -9,6 +9,7 @@ type MediaItem = { id: string; entry_id: string | null; media_type: "image" | "v
 type Entry = {
   id: string;
   entry_date?: string;
+  event_date?: string | null;
   title?: string;
   body_html?: string;
   movement_index: number;
@@ -16,6 +17,22 @@ type Entry = {
   mediaItems?: MediaItem[];
   localPending?: boolean;
 };
+
+function entryTimestamp(entry: Entry): number | null {
+  if (entry.event_date && /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.event_date)) {
+    const value = Date.parse(entry.event_date + "T12:00:00");
+    if (Number.isFinite(value)) return value;
+  }
+  const raw = (entry.entry_date || "").trim();
+  const numeric = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  if (numeric) return new Date(Number(numeric[3]), Number(numeric[2]) - 1, Number(numeric[1]), 12).getTime();
+  const months: Record<string, number> = { janeiro:0, fevereiro:1, março:2, marco:2, abril:3, maio:4, junho:5, julho:6, agosto:7, setembro:8, outubro:9, novembro:10, dezembro:11 };
+  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:\\p{L}+[, ]+)?(\\d{1,2}) de ([\\p{L}]+) de (\\d{4})/u);
+  if (long && months[long[2]] !== undefined) return new Date(Number(long[3]), months[long[2]], Number(long[1]), 12).getTime();
+  const monthYear = raw.toLocaleLowerCase("pt-BR").match(/^([\\p{L}]+) de (\\d{4})$/u);
+  if (monthYear && months[monthYear[1]] !== undefined) return new Date(Number(monthYear[2]), months[monthYear[1]], 1, 12).getTime();
+  return null;
+}
 
 const movements = [
   "Antes dos recomeços",
@@ -220,7 +237,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    supabase.from("archive_entries").select("id, entry_date, title, body_html, movement_index, source_order")
+    supabase.from("archive_entries").select("id, entry_date, event_date, title, body_html, movement_index, source_order")
       .order("source_order", { ascending: true })
       .then(async ({ data, error: queryError }) => {
         if (!active) return;
@@ -439,8 +456,13 @@ export default function App() {
     return entries
       .filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)))
       .sort((a, b) => {
-        const difference = (a.source_order ?? 0) - (b.source_order ?? 0);
-        return readingOrder === "oldest" ? difference : -difference;
+        const dateA = entryTimestamp(a);
+        const dateB = entryTimestamp(b);
+        if (dateA !== null && dateB !== null && dateA !== dateB) return readingOrder === "oldest" ? dateA - dateB : dateB - dateA;
+        if (dateA !== null && dateB === null) return -1;
+        if (dateA === null && dateB !== null) return 1;
+        const fallback = (a.source_order ?? 0) - (b.source_order ?? 0);
+        return readingOrder === "oldest" ? fallback : -fallback;
       });
   }, [entries, search, activeMovement, readingOrder]);
 

@@ -852,3 +852,8 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 .archive-tcc .tcc-slot{max-width:100%;margin:0 auto}
 .archive-tcc .cartao-monografia{width:100%;box-sizing:border-box}
 @media(max-width:700px){.archive-tcc{margin:52px auto 24px;padding-top:26px}}
+
+
+/* Datas secundárias sem competir com a data principal */
+.cartao-sentimento .data-complementar{display:block;margin-top:-4px;color:#9299a4;font:400 .72rem/1.45 var(--fonte-sans);letter-spacing:.02em}
+@media(max-width:600px){.cartao-sentimento .data-complementar{font-size:.7rem}}

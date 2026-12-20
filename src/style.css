@@ -897,3 +897,12 @@ body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%
 .tcc-full-link a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:1px solid rgba(201,161,111,.58);border-radius:999px;background:rgba(201,161,111,.12);color:#e5c99f;font:600 .9rem/1.4 var(--fonte-sans);text-decoration:none;transition:background .2s ease,border-color .2s ease}
 .tcc-full-link a:hover{background:rgba(201,161,111,.2);border-color:#c9a16f}
 @media(max-width:600px){.tcc-full-link a{width:100%;padding:13px 16px}}
+
+/* Preserva a apresentação do cartão especial na versão anterior do arquivo. */
+.cartao-monografia .tcc-versao-anterior{margin-top:34px;padding-top:22px;border-top:1px solid rgba(39,49,59,.22);color:#27313b}
+.cartao-monografia .tcc-versao-anterior>summary{cursor:pointer;list-style:none;color:#495663;font:600 .82rem/1.5 var(--fonte-sans);letter-spacing:.04em}
+.cartao-monografia .tcc-versao-anterior>summary::-webkit-details-marker{display:none}
+.cartao-monografia .tcc-versao-anterior>summary:after{content:"＋";float:right;font-size:1rem}
+.cartao-monografia .tcc-versao-anterior[open]>summary:after{content:"−"}
+.cartao-monografia .tcc-versao-anterior .conteudo-expansivel{padding-top:20px}
+@media(max-width:700px){.cartao-monografia .tcc-versao-anterior{margin-top:26px;padding-top:18px}}

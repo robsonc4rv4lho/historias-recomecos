@@ -511,6 +511,7 @@ export default function App() {
           <p>PRODUÇÃO ACADÊMICA · 2014</p>
         </div>
         <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />
+        <p className="tcc-full-link"><a href="./tcc-integral.html">Ler o trabalho completo · 44 páginas</a></p>
       </section>
 
       <div className="owner-access">

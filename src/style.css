@@ -870,3 +870,24 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 
 /* Fundo limpo: o conteúdo autobiográfico é o elemento visual principal */
 body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%,rgba(201,161,111,.055),transparent 48%);background-attachment:fixed}
+
+
+/* O TCC abre o arquivo como obra de destaque, sem perder seu tratamento visual próprio. */
+.archive-tcc{
+  margin:30px auto 64px;
+  padding:30px 28px 36px;
+  border:1px solid rgba(201,161,111,.32);
+  border-top:3px solid #c9a16f;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(23,25,32,.96),rgba(14,16,22,.96));
+  box-shadow:0 18px 54px rgba(0,0,0,.32);
+}
+.archive-tcc .archive-section-heading{margin:0 auto 26px}
+.archive-tcc .archive-section-heading>span{color:#d3ad7c}
+.archive-tcc .archive-section-heading h2{font-size:clamp(2rem,4.8vw,3.5rem)}
+.archive-tcc .archive-section-heading>p{letter-spacing:2px}
+.archive-tcc .cartao-monografia{min-height:0}
+@media(max-width:700px){
+  .archive-tcc{margin:24px 12px 48px;padding:22px 14px 24px;border-radius:14px}
+  .archive-tcc .archive-section-heading h2{font-size:clamp(1.8rem,8vw,2.5rem)}
+}

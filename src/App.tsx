@@ -19,17 +19,17 @@ type Entry = {
 };
 
 function entryTimestamp(entry: Entry): number | null {
-  if (entry.event_date && /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.event_date)) {
+  if (entry.event_date && /^\d{4}-\d{2}-\d{2}$/.test(entry.event_date)) {
     const value = Date.parse(entry.event_date + "T12:00:00");
     if (Number.isFinite(value)) return value;
   }
   const raw = (entry.entry_date || "").trim();
-  const numeric = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  const numeric = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if (numeric) return new Date(Number(numeric[3]), Number(numeric[2]) - 1, Number(numeric[1]), 12).getTime();
   const months: Record<string, number> = { janeiro:0, fevereiro:1, março:2, marco:2, abril:3, maio:4, junho:5, julho:6, agosto:7, setembro:8, outubro:9, novembro:10, dezembro:11 };
-  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:\\p{L}+[, ]+)?(\\d{1,2}) de ([\\p{L}]+) de (\\d{4})/u);
+  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:\p{L}+[, ]+)?(\d{1,2}) de ([\p{L}]+) de (\d{4})/u);
   if (long && months[long[2]] !== undefined) return new Date(Number(long[3]), months[long[2]], Number(long[1]), 12).getTime();
-  const monthYear = raw.toLocaleLowerCase("pt-BR").match(/^([\\p{L}]+) de (\\d{4})$/u);
+  const monthYear = raw.toLocaleLowerCase("pt-BR").match(/^([\p{L}]+) de (\d{4})$/u);
   if (monthYear && months[monthYear[1]] !== undefined) return new Date(Number(monthYear[2]), months[monthYear[1]], 1, 12).getTime();
   return null;
 }

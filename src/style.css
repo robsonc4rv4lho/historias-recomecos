@@ -866,3 +866,7 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 
 /* Transparência editorial para registros interrompidos na fonte */
 .nota-editorial{margin:18px 0 0;padding:10px 14px;border-left:2px solid #b98b5f;background:rgba(185,139,95,.08);color:#b9b2aa;font:italic .82rem/1.55 var(--fonte-sans);border-radius:0 6px 6px 0}
+
+
+/* Fundo limpo: o conteúdo autobiográfico é o elemento visual principal */
+body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%,rgba(201,161,111,.055),transparent 48%);background-attachment:fixed}

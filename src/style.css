@@ -891,3 +891,9 @@ body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%
   .archive-tcc{margin:24px 12px 48px;padding:22px 14px 24px;border-radius:14px}
   .archive-tcc .archive-section-heading h2{font-size:clamp(1.8rem,8vw,2.5rem)}
 }
+
+/* Acesso à versão integral do TCC, sem substituir a apresentação existente. */
+.tcc-full-link{max-width:100%;margin:22px auto 0;text-align:center}
+.tcc-full-link a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:1px solid rgba(201,161,111,.58);border-radius:999px;background:rgba(201,161,111,.12);color:#e5c99f;font:600 .9rem/1.4 var(--fonte-sans);text-decoration:none;transition:background .2s ease,border-color .2s ease}
+.tcc-full-link a:hover{background:rgba(201,161,111,.2);border-color:#c9a16f}
+@media(max-width:600px){.tcc-full-link a{width:100%;padding:13px 16px}}

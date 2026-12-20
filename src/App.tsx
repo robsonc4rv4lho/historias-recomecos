@@ -171,6 +171,7 @@ export default function App() {
   const [newBody, setNewBody] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const [activeMovement, setActiveMovement] = useState<number | "all">("all");
+  const [readingOrder, setReadingOrder] = useState<"oldest" | "newest">("oldest");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newMediaTitle, setNewMediaTitle] = useState("");
   const [newMediaUrl, setNewMediaUrl] = useState("");
@@ -434,8 +435,13 @@ export default function App() {
   const filteredEntries = useMemo(() => {
     const normalize = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const term = normalize(search.trim());
-    return entries.filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)));
-  }, [entries, search, activeMovement]);
+    return entries
+      .filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)))
+      .sort((a, b) => {
+        const difference = (a.source_order ?? 0) - (b.source_order ?? 0);
+        return readingOrder === "oldest" ? difference : -difference;
+      });
+  }, [entries, search, activeMovement, readingOrder]);
 
 
   useEffect(() => { document.documentElement.dataset.theme = quietTheme ? "quiet" : "emotional"; }, [quietTheme]);
@@ -547,6 +553,13 @@ export default function App() {
       </nav>
 
       <div className="archive-tools">
+        <div className="archive-reading-order">
+          <label htmlFor="archive-reading-order">Ordem de leitura</label>
+          <select id="archive-reading-order" value={readingOrder} onChange={event => setReadingOrder(event.target.value as "oldest" | "newest")}>
+            <option value="oldest">Dos mais antigos para os mais recentes</option>
+            <option value="newest">Dos mais recentes para os mais antigos</option>
+          </select>
+        </div>
         <label htmlFor="archive-search">Buscar no arquivo</label>
         <input
           id="archive-search"
@@ -569,9 +582,10 @@ export default function App() {
       </div>
 
       <div className="container-diario">
-        {movements.map((movement, index) => {
+        {(readingOrder === "oldest" ? movements : [...movements].reverse()).map((movement) => {
+          const movementIndex = movements.indexOf(movement);
           const movementEntries = filteredEntries.filter(
-            (entry) => entry.movement_index === index + 1,
+            (entry) => entry.movement_index === movementIndex + 1,
           );
 
           return (
@@ -584,7 +598,7 @@ export default function App() {
               </header>
 
               <div className="movimento-cards">
-                {index === 0 && (
+                {movementIndex === 0 && (
                   <div
                     className="tcc-slot"
                     dangerouslySetInnerHTML={{ __html: tcc }}

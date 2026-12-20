@@ -14,6 +14,10 @@ type Entry = {
   keep_updated_at?: string | null;
   source_platform?: string | null;
   duplicate_of?: string | null;
+  source_body_html?: string | null;
+  source_title?: string | null;
+  source_entry_date?: string | null;
+  source_movement_index?: number | null;
   title?: string;
   body_html?: string;
   movement_index: number;
@@ -175,7 +179,12 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel" id={contentId}>
-        <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }} />
+        <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.source_body_html ?? entry.body_html ?? "") }} />
+        {entry.source_body_html && entry.body_html && entry.source_body_html !== entry.body_html && <details className="versao-editorial-preservada">
+          <summary>Versão revisada anteriormente — preservada</summary>
+          {(entry.source_title !== entry.title || entry.source_entry_date !== entry.entry_date) && <p className="versao-editorial-meta">No arquivo original: {entry.source_title || entry.title} · {entry.source_entry_date || entry.entry_date}</p>}
+          <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html) }} />
+        </details>}
         {(entry.mediaItems ?? []).length > 0 && <div className="media-list">
           {(entry.mediaItems ?? []).filter(item => item.url).map(item => item.media_type === "image"
             ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
@@ -258,7 +267,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    supabase.from("archive_entries").select("id, entry_date, event_date, keep_created_at, keep_updated_at, source_platform, duplicate_of, title, body_html, movement_index, source_order")
+    supabase.from("archive_entries").select("id, entry_date, event_date, keep_created_at, keep_updated_at, source_platform, duplicate_of, source_body_html, source_title, source_entry_date, source_movement_index, title, body_html, movement_index, source_order")
       .then(async ({ data, error: queryError }) => {
         if (!active) return;
         if (queryError) throw queryError;
@@ -474,7 +483,7 @@ export default function App() {
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const term = normalize(search.trim());
     return entries
-      .filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)))
+      .filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html, entry.source_body_html, entry.source_title, entry.source_entry_date].join(" ")).includes(term)))
       .sort((a, b) => {
         const dateA = entryTimestamp(a);
         const dateB = entryTimestamp(b);

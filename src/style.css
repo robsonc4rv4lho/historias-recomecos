@@ -762,3 +762,10 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 .sync-dot.online{background:#78a98b;box-shadow:0 0 0 4px rgba(120,169,139,.12)}
 .sync-dot.offline{background:#d49a58;box-shadow:0 0 0 4px rgba(212,154,88,.12)}
 .sync-status button{border:1px solid rgba(200,161,107,.4);border-radius:99px;padding:6px 12px;background:rgba(200,161,107,.1);color:#e0c49e;font:600 .75rem var(--fonte-sans);cursor:pointer}
+
+
+/* Seletor de ordem cronológica do arquivo */
+.archive-reading-order{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.archive-reading-order label{display:block!important;color:#c8b8a0;font:600 .82rem var(--fonte-sans);white-space:nowrap;}
+.archive-reading-order select{min-width:0;max-width:100%;padding:13px 16px;border:1px solid rgba(200,161,107,.28);border-radius:14px;background:#151922;color:#eee9e1;font:500 .88rem var(--fonte-sans);}
+@media(max-width:600px){.archive-reading-order{align-items:stretch;flex-direction:column;gap:7px}.archive-reading-order select{width:100%;padding:14px}}

@@ -148,7 +148,8 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
   return (
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} style={toneForEntry(entry)}>
       <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
-        {showMovement && <span className="movement-label">MOVIMENTO {String(entry.movement_index).padStart(2, "0")} · {movements[entry.movement_index - 1] || "Sem classificação"}</span>}\n        <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
+        {showMovement && <span className="movement-label">MOVIMENTO {String(entry.movement_index).padStart(2, "0")} · {movements[entry.movement_index - 1] || "Sem classificação"}</span>}
+        <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel" id={contentId}>

@@ -808,3 +808,37 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Revisão editorial: conforto de leitura e hierarquia tipográfica */
+.conteudo-expansivel {
+  max-width: 74ch;
+  margin-inline: auto;
+}
+.conteudo-expansivel p {
+  font-size: 1.04rem;
+  line-height: 1.78;
+  text-align: left;
+  text-indent: 1.15em;
+  margin: 0 0 1.15em;
+  overflow-wrap: anywhere;
+}
+.conteudo-expansivel p + p { margin-top: .2em; }
+.conteudo-expansivel h2 {
+  line-height: 1.3;
+  margin: 1.8em 0 .8em;
+}
+.conteudo-expansivel blockquote,
+.conteudo-expansivel blockquote p {
+  text-indent: 0;
+  line-height: 1.65;
+}
+.conteudo-expansivel ul,
+.conteudo-expansivel ol {
+  padding-left: 1.35em;
+  line-height: 1.7;
+}
+@media (max-width: 600px) {
+  .conteudo-expansivel p { font-size: 1rem; line-height: 1.72; text-indent: .9em; }
+  .conteudo-expansivel h2 { font-size: 1.2rem; }
+}

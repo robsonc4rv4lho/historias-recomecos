@@ -862,3 +862,7 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 /* Linha do tempo: leitura contínua, sem grade de painel */
 .container-diario{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:18px;align-items:start}
 .container-diario>.cartao-sentimento{width:100%;min-width:0}
+
+
+/* Transparência editorial para registros interrompidos na fonte */
+.nota-editorial{margin:18px 0 0;padding:10px 14px;border-left:2px solid #b98b5f;background:rgba(185,139,95,.08);color:#b9b2aa;font:italic .82rem/1.55 var(--fonte-sans);border-radius:0 6px 6px 0}

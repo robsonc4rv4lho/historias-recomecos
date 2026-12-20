@@ -504,6 +504,15 @@ export default function App() {
         <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>
 
+      <section className="archive-tcc" aria-label="Documento acadêmico preservado">
+        <div className="archive-section-heading">
+          <span>DOCUMENTO PRESERVADO</span>
+          <h2>Trabalho de conclusão de curso</h2>
+          <p>PRODUÇÃO ACADÊMICA · 2014</p>
+        </div>
+        <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />
+      </section>
+
       <div className="owner-access">
         <div className="sync-status"><span className={isOnline ? "sync-dot online" : "sync-dot offline"} />{isOnline ? "Online" : "Offline"} · {pendingCount ? pendingCount + " registro(s) aguardando sincronização" : syncing ? "Sincronizando…" : "Tudo atualizado"}{signedIn && pendingCount > 0 && isOnline && <button type="button" onClick={() => void syncPendingMemories()} disabled={syncing}>{syncing ? "Sincronizando…" : "Sincronizar agora"}</button>}</div>
         {signedIn ? <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div> : <button type="button" className="owner-login-trigger" onClick={() => { setAuthMessage(""); setAuthMode("login"); }}>Entrar na minha conta</button>}
@@ -634,14 +643,7 @@ export default function App() {
         )}
       </div>
 
-      <section className="archive-tcc" aria-label="Documento acadêmico preservado">
-        <div className="archive-section-heading">
-          <span>DOCUMENTO PRESERVADO</span>
-          <h2>Trabalho de conclusão de curso</h2>
-          <p>PRODUÇÃO ACADÊMICA · 2014</p>
-        </div>
-        <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />
-      </section>
+
     </>
   );
 }

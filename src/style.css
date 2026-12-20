@@ -921,3 +921,76 @@ body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%
   background-size:cover!important;background-position:center!important;
 }
 .cartao-monografia .tcc-subtitle{margin:-4px 0 22px;color:#53616d;font:500 1rem/1.5 var(--fonte-sans);text-indent:0;letter-spacing:.02em}
+
+
+/* Restauração da composição original do Arquivo Vivo */
+body{padding:42px 20px 70px;background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba(159,116,75,.075),transparent 42%),radial-gradient(ellipse at 12% 62%,rgba(52,77,95,.09),transparent 44%)}
+.archive-hero{max-width:1120px;margin:0 auto 22px;padding:4px 0 0;text-align:left}
+.archive-meta{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 54px;color:#a4a5aa;font:700 .7rem/1.4 var(--fonte-sans);letter-spacing:2.5px}
+.archive-live{display:flex;align-items:center;gap:9px;color:#c9b69d}
+.archive-live i{width:6px;height:6px;border-radius:50%;background:#c8a16b;box-shadow:0 0 10px rgba(200,161,107,.55)}
+.archive-hero .subtitulo-arquivo{margin:0 0 10px;color:#b9aa95;font:italic 1rem/1.5 var(--fonte-titulo)}
+.archive-hero h1{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0 0 24px;font:500 clamp(3.1rem,8vw,6rem)/.86 var(--fonte-titulo);letter-spacing:-.06em;text-shadow:none;background:none;color:#f1eee8;-webkit-text-fill-color:#f1eee8}
+.archive-hero h1 span{display:block}
+.archive-hero h1 em{display:block;color:#c8a16b;-webkit-text-fill-color:#c8a16b;font-weight:400}
+.archive-manifesto{max-width:700px;margin:0 0 20px;padding:0 0 0 18px;border:0;border-left:1px solid rgba(200,161,107,.5);border-radius:0;background:transparent;box-shadow:none;color:#d1c4ae;font:italic 400 clamp(1rem,2vw,1.18rem)/1.8 var(--fonte-titulo)}
+.archive-intro{max-width:660px;margin:0 0 28px;color:#aaa9a5;font:400 .88rem/1.8 var(--fonte-sans)}
+.archive-header-foot{display:flex;justify-content:space-between;max-width:100%;padding:13px 0 0;border-top:1px solid rgba(226,218,202,.09);color:#777e86;font:600 .58rem/1.5 var(--fonte-sans);letter-spacing:2px}
+.archive-atmosphere{max-width:1120px;margin:22px auto 12px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}
+.archive-atmosphere figure{margin:0;min-width:0;height:clamp(112px,15vw,185px);position:relative;overflow:hidden;border:1px solid rgba(226,218,202,.1);border-radius:13px;background:#15191e}
+.archive-atmosphere figure:after{content:"";position:absolute;inset:36% 0 0;background:linear-gradient(transparent,rgba(4,6,9,.8))}
+.archive-atmosphere img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.72)}
+.archive-atmosphere figcaption{position:absolute;z-index:1;left:13px;bottom:10px;color:#eee5d8;font:italic 1rem var(--fonte-titulo);text-shadow:0 2px 12px #000}
+.archive-controls{max-width:1120px;margin:18px auto 10px}
+.archive-tools{display:block!important;margin:0 auto 15px!important}
+.archive-search>label,.archive-reading-order{display:none!important}
+.archive-search-field{height:46px;border:1px solid rgba(200,161,107,.18);border-radius:999px;background:rgba(18,20,24,.82);padding:0 15px}
+.archive-search-field input{border:0!important;background:transparent!important;box-shadow:none!important;color:#eee!important;width:100%;font:400 .85rem var(--fonte-sans)}
+.archive-search-field input::placeholder{color:#777b80}
+.archive-search-field:before{content:"⌕";color:#c8a16b;font-size:1.2rem;margin-right:10px}
+.archive-controls .movement-nav{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:6px 0 16px;border-bottom:1px solid rgba(200,161,107,.16)}
+.movement-nav button{border:1px solid transparent;border-radius:999px;background:transparent;color:#8d8d91;padding:8px 11px;font:500 .68rem var(--fonte-sans)}
+.movement-nav button:first-child{color:#eee}
+.movement-nav button.active{border-color:rgba(200,161,107,.3);background:rgba(200,161,107,.08);color:#eee}
+.archive-status{display:none}
+.archive-section-heading{max-width:1120px;margin:34px auto 18px}
+.archive-section-heading>span,.archive-section-heading>p{font-size:.58rem;letter-spacing:2.5px;color:#9b9b9e}
+.archive-section-heading h2{margin:5px 0 7px;font:400 clamp(2.1rem,5vw,3.2rem)/1 var(--fonte-titulo);letter-spacing:-.04em;color:#f0eee8}
+.archive-tcc{max-width:1120px;margin:0 auto 14px;padding:0;border:0}
+.archive-tcc .tcc-slot{display:block}
+.archive-tcc .cartao-monografia{display:block;width:100%;min-height:0;margin:0;padding:20px 22px;border:1px solid rgba(200,161,107,.22)!important;border-radius:15px!important;border-left:3px solid #c8a16b!important;border-top:1px solid rgba(200,161,107,.22)!important;background:linear-gradient(135deg,rgba(33,35,37,.98),rgba(19,22,26,.98))!important;color:#e8e3da!important;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.archive-tcc .cartao-monografia:after{display:none}
+.archive-tcc .cartao-monografia .titulo-entrada{color:#f1eee8!important;font:500 clamp(1.55rem,3vw,2.1rem)/1.12 var(--fonte-titulo)!important}
+.archive-tcc .cartao-monografia .tcc-subtitle{margin:0;color:#c8a16b;font:italic .95rem var(--fonte-titulo)}
+.archive-tcc .cartao-monografia .conteudo-expansivel{display:block!important;margin-top:12px}
+.archive-tcc .cartao-monografia .conteudo-expansivel>*:not(.intro-card){display:none!important}
+.archive-tcc .cartao-monografia .intro-card{display:block!important;margin:0;padding:0;border:0;background:transparent;color:#aaa9a5;font:400 .78rem/1.65 var(--fonte-sans)}
+.archive-tcc .tcc-full-link{margin:10px 0 0;text-align:right;font:700 .58rem var(--fonte-sans);letter-spacing:1.5px}
+.archive-tcc .tcc-full-link a{color:#c8a16b;text-decoration:none}
+.container-diario{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.container-diario .cartao-sentimento{min-width:0;border-radius:15px;padding:19px 20px;background:linear-gradient(145deg,rgba(29,34,42,.96),rgba(17,21,27,.97));box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.container-diario .cartao-sentimento .titulo-entrada{font:500 1.35rem/1.14 var(--fonte-titulo);color:#eee9df}
+.container-diario .cartao-sentimento .data-entrada{font:500 .58rem var(--fonte-sans);letter-spacing:1.4px;color:#c8a16b}
+.container-diario .cartao-sentimento .card-toggle{padding:0}
+.archive-owner-panel{max-width:1120px;margin:28px auto 0;padding-top:12px;border-top:1px solid rgba(200,161,107,.13);color:#888;font:.7rem var(--fonte-sans)}
+.archive-owner-panel summary{cursor:pointer;letter-spacing:1px}
+.archive-owner-panel[open]{padding-bottom:12px}
+.archive-owner-panel .owner-access{margin:14px 0 0}
+@media(max-width:700px){
+ body{padding:26px 14px 60px}
+ .archive-hero{margin-bottom:18px;padding-top:4px}
+ .archive-meta{margin-bottom:40px;font-size:.55rem;letter-spacing:1.5px}
+ .archive-hero .subtitulo-arquivo{font-size:.92rem;margin-bottom:7px}
+ .archive-hero h1{font-size:clamp(3rem,14vw,4.2rem);line-height:.84;margin-bottom:22px}
+ .archive-manifesto{font-size:.92rem;line-height:1.75}
+ .archive-intro{font-size:.74rem;line-height:1.7;margin-bottom:23px}
+ .archive-atmosphere{grid-template-columns:1fr 1fr;gap:7px;margin-top:17px}
+ .archive-atmosphere figure{height:108px}
+ .archive-atmosphere figure:first-child{grid-column:1/-1;height:142px}
+ .archive-atmosphere figcaption{font-size:.9rem;left:10px;bottom:8px}
+ .archive-controls{margin-top:16px}
+ .archive-section-heading{margin:28px auto 14px}
+ .container-diario{grid-template-columns:1fr;gap:12px}
+ .archive-tcc .cartao-monografia{padding:18px 17px}
+ .archive-tcc .cartao-monografia .titulo-entrada{font-size:1.5rem!important}
+}

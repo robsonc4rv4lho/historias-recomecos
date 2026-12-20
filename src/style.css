@@ -857,3 +857,8 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
 /* Datas secundárias sem competir com a data principal */
 .cartao-sentimento .data-complementar{display:block;margin-top:-4px;color:#9299a4;font:400 .72rem/1.45 var(--fonte-sans);letter-spacing:.02em}
 @media(max-width:600px){.cartao-sentimento .data-complementar{font-size:.7rem}}
+
+
+/* Linha do tempo: leitura contínua, sem grade de painel */
+.container-diario{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:18px;align-items:start}
+.container-diario>.cartao-sentimento{width:100%;min-width:0}

@@ -489,13 +489,13 @@ export default function App() {
       {/* Linha cronológica com datas de criação, atualização e acontecimento preservadas. */}
       <header className="archive-hero">
         <div className="archive-meta">
-          <span>ARQUIVO PESSOAL · 2014—2026</span>
+          <span>ARQUIVO VIVO · 2014—2026</span>
           <span className="archive-live"><i /> EM MOVIMENTO</span>
         </div>
         <p className="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar.</p>
         <h1><span>Histórias,</span><span>Passos</span><em>e Recomeços.</em></h1>
         <blockquote className="archive-manifesto">
-          O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.
+          Este diário não é um registro de dor. É um testemunho de que você continuou caminhando, aprendendo e encontrando luz e leveza pelo caminho.
         </blockquote>
         <p className="archive-intro">Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
         <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>

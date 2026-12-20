@@ -844,3 +844,11 @@ body{background:#0b0c0f;background-image:radial-gradient(ellipse at 80% 12%,rgba
   .conteudo-expansivel p { font-size: 1rem; line-height: 1.72; text-indent: .9em; }
   .conteudo-expansivel h2 { font-size: 1.2rem; }
 }
+
+
+/* Documento acadêmico fora da linha do tempo autobiográfica */
+.archive-tcc{max-width:1120px;margin:76px auto 40px;padding-top:34px;border-top:1px solid rgba(200,161,107,.22)}
+.archive-tcc .archive-section-heading{margin:0 auto 24px}
+.archive-tcc .tcc-slot{max-width:100%;margin:0 auto}
+.archive-tcc .cartao-monografia{width:100%;box-sizing:border-box}
+@media(max-width:700px){.archive-tcc{margin:52px auto 24px;padding-top:26px}}

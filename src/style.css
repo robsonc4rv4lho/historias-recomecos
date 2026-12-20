@@ -913,3 +913,11 @@ body{background-color:#0b0d10;background-image:radial-gradient(ellipse at 50% 0%
 .versao-editorial-meta{margin:12px 0;color:var(--cor-texto-secundario,#a9a49a);font-size:.76rem}
 .versao-editorial-preservada>div{margin-top:14px}
 @media(max-width:600px){.versao-editorial-preservada{padding:13px 12px;margin-top:20px}}
+
+/* Restaura a identidade visual original do cartão especial do TCC. */
+.cartao-monografia{
+  background-color:rgba(248,249,250,.94)!important;
+  background-image:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),url('https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcTsSqVI5WBNVpB5nsZjrqDTFL1y2t2FSegLq3jpQ9dhQ9qShDmpeAanmZhsmkuvY5DbCQ5rIyfyQS2wN6g')!important;
+  background-size:cover!important;background-position:center!important;
+}
+.cartao-monografia .tcc-subtitle{margin:-4px 0 22px;color:#53616d;font:500 1rem/1.5 var(--fonte-sans);text-indent:0;letter-spacing:.02em}

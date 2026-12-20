@@ -109,12 +109,12 @@ cursor:pointer;transform:translate3d(0,0,0);isolation:isolate
   font-weight:700;
 }
 
-.conteudo-expansivel p {font-size:1.08rem;color:#cbd5e0;font-family:var(--fonte-subtitulo);text-align:justify;text-indent:2cm;line-height:1.7;margin-bottom:18px}
+.conteudo-expansivel p {font-size:1.05rem;color:#cbd5e0;font-family:var(--fonte-subtitulo);text-align:left;text-indent:1.25em;line-height:1.8;margin:0 0 1.15em}
 .conteudo-expansivel ul {margin:18px 0;padding-left:30px;color:#cbd5e0}
 .conteudo-expansivel li {margin-bottom:8px;line-height:1.6}
 .conteudo-expansivel h2 {font-size:1.35rem;color:#fff;font-family:var(--fonte-titulo);border-left:4px solid var(--cor-data);padding-left:12px;margin:35px 0 20px 0;font-weight:800;}
 
-blockquote{font-style:italic;font-size:1.02rem;line-height:1.5;color:#f7fafc;background:linear-gradient(135deg,rgba(36,43,56,.9),rgba(26,32,44,.9));border-left:4px solid var(--cor-data);margin:25px 0;padding:18px 22px;text-align:justify;text-indent:0;border-radius:0 8px 8px 0;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+blockquote{font-style:italic;font-size:1.02rem;line-height:1.5;color:#f7fafc;background:linear-gradient(135deg,rgba(36,43,56,.9),rgba(26,32,44,.9));border-left:4px solid var(--cor-data);margin:25px 0;padding:18px 22px;text-align:left;text-indent:0;border-radius:0 8px 8px 0;box-shadow:0 4px 15px rgba(0,0,0,.2)}
 .destaque-forte{font-weight:bold;letter-spacing:1px;color:#fff}
 
 /* ESTILO ESPECÍFICO DO CARD 2014 (Mais largo, Fundo Claro + Mapa da Terra Média) */

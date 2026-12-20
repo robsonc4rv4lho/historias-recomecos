@@ -628,6 +628,7 @@ export default function App() {
         </section>
       ) : null}
 
+      {/* A linha principal é sempre cronológica; movimentos funcionam como filtros narrativos. */}
       <div className="container-diario">
         {activeMovement === "all" ? (
           <>

@@ -22,13 +22,13 @@ type Entry = {
 };
 
 function entryTimestamp(entry: Entry): number | null {
-  if (entry.event_date && /^\d{4}-\d{2}-\d{2}$/.test(entry.event_date)) {
-    const value = Date.parse(entry.event_date + "T12:00:00");
-    if (Number.isFinite(value)) return value;
-  }
   if (entry.source_platform === "Google Keep" && entry.keep_created_at) {
     const created = Date.parse(entry.keep_created_at);
     if (Number.isFinite(created)) return created;
+  }
+  if (entry.event_date && /^\d{4}-\d{2}-\d{2}$/.test(entry.event_date)) {
+    const value = Date.parse(entry.event_date + "T12:00:00");
+    if (Number.isFinite(value)) return value;
   }
   const raw = (entry.entry_date || "").trim();
   const numeric = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
@@ -157,6 +157,8 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
       <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
         {showMovement && <span className="movement-label">MOVIMENTO {String(entry.movement_index).padStart(2, "0")} · {movements[entry.movement_index - 1] || "Sem classificação"}</span>}
         <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
+        {entry.keep_updated_at && entry.keep_created_at && new Date(entry.keep_updated_at).toLocaleDateString("pt-BR") !== new Date(entry.keep_created_at).toLocaleDateString("pt-BR") && <span className="data-complementar">Atualizado em {new Date(entry.keep_updated_at).toLocaleDateString("pt-BR")}</span>}
+        {entry.event_date && <span className="data-complementar">Acontecimento em {new Date(entry.event_date + "T12:00:00").toLocaleDateString("pt-BR")}</span>}
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel" id={contentId}>

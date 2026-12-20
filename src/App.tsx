@@ -31,11 +31,15 @@ function entryTimestamp(entry: Entry): number | null {
     if (Number.isFinite(value)) return value;
   }
   const raw = (entry.entry_date || "").trim();
+  if (/texto de abertura/i.test(raw)) return Number.NEGATIVE_INFINITY;
   const numeric = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if (numeric) return new Date(Number(numeric[3]), Number(numeric[2]) - 1, Number(numeric[1]), 12).getTime();
   const months: Record<string, number> = { janeiro:0, fevereiro:1, março:2, marco:2, abril:3, maio:4, junho:5, julho:6, agosto:7, setembro:8, outubro:9, novembro:10, dezembro:11 };
-  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:[\p{L}-]+,?\s*)?(\d{1,2}) de ([\p{L}]+) de (\d{4})/u);
+  const lower = raw.toLocaleLowerCase("pt-BR");
+  const long = lower.match(/(?:[\p{L}-]+,?\s*)?(\d{1,2}) de ([\p{L}]+) de (\d{4})/u);
   if (long && months[long[2]] !== undefined) return new Date(Number(long[3]), months[long[2]], Number(long[1]), 12).getTime();
+  const monthOnly = lower.match(/^([\p{L}]+) de (\d{4})$/u);
+  if (monthOnly && months[monthOnly[1]] !== undefined) return new Date(Number(monthOnly[2]), months[monthOnly[1]], 1, 12).getTime();
   return null;
 }
 

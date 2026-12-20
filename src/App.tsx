@@ -27,10 +27,8 @@ function entryTimestamp(entry: Entry): number | null {
   const numeric = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if (numeric) return new Date(Number(numeric[3]), Number(numeric[2]) - 1, Number(numeric[1]), 12).getTime();
   const months: Record<string, number> = { janeiro:0, fevereiro:1, março:2, marco:2, abril:3, maio:4, junho:5, julho:6, agosto:7, setembro:8, outubro:9, novembro:10, dezembro:11 };
-  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:\p{L}+[, ]+)?(\d{1,2}) de ([\p{L}]+) de (\d{4})/u);
+  const long = raw.toLocaleLowerCase("pt-BR").match(/(?:[\p{L}-]+,\s*)?(\d{1,2}) de ([\p{L}]+) de (\d{4})/u);
   if (long && months[long[2]] !== undefined) return new Date(Number(long[3]), months[long[2]], Number(long[1]), 12).getTime();
-  const monthYear = raw.toLocaleLowerCase("pt-BR").match(/^([\p{L}]+) de (\d{4})$/u);
-  if (monthYear && months[monthYear[1]] !== undefined) return new Date(Number(monthYear[2]), months[monthYear[1]], 1, 12).getTime();
   return null;
 }
 
@@ -148,7 +146,7 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
   const [open, setOpen] = useState(false);
   const contentId = `entry-content-${entry.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <article className={`cartao-sentimento ${open ? "is-open" : ""}`} data-temp-1 style={toneForEntry(entry)}>
+    <article className={`cartao-sentimento ${open ? "is-open" : ""}`} style={toneForEntry(entry)}>
       <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
         <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
@@ -461,8 +459,7 @@ export default function App() {
         if (dateA !== null && dateB !== null && dateA !== dateB) return readingOrder === "oldest" ? dateA - dateB : dateB - dateA;
         if (dateA !== null && dateB === null) return -1;
         if (dateA === null && dateB !== null) return 1;
-        const fallback = (a.source_order ?? 0) - (b.source_order ?? 0);
-        return readingOrder === "oldest" ? fallback : -fallback;
+        return (a.source_order ?? 0) - (b.source_order ?? 0);
       });
   }, [entries, search, activeMovement, readingOrder]);
 

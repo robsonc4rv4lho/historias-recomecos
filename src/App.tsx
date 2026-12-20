@@ -142,13 +142,13 @@ function toneForEntry(entry: Entry): CSSProperties {
   } as CSSProperties;
 }
 
-function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean; onEdit: (entry: Entry) => void }) {
+function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: Entry; canEdit: boolean; onEdit: (entry: Entry) => void; showMovement?: boolean }) {
   const [open, setOpen] = useState(false);
   const contentId = `entry-content-${entry.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} style={toneForEntry(entry)}>
       <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
-        <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
+        {showMovement && <span className="movement-label">MOVIMENTO {String(entry.movement_index).padStart(2, "0")} · {movements[entry.movement_index - 1] || "Sem classificação"}</span>}\n        <span className="data-entrada">{entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel" id={contentId}>
@@ -617,36 +617,29 @@ export default function App() {
       ) : null}
 
       <div className="container-diario">
-        {(readingOrder === "oldest" ? movements : [...movements].reverse()).map((movement) => {
-          const movementIndex = movements.indexOf(movement);
-          const movementEntries = filteredEntries.filter(
-            (entry) => entry.movement_index === movementIndex + 1,
-          );
-
-          return (
-            <section className="movimento" key={movement} hidden={!movementEntries.length}>
-              <header className="movimento-cabecalho">
-                <span className="movimento-numero">
-                  MOVIMENTO {String(movementIndex + 1).padStart(2, "0")}
-                </span>
-                <h2 className="movimento-titulo">{movement}</h2>
-              </header>
-
-              <div className="movimento-cards">
-                {movementIndex === 0 && (
-                  <div
-                    className="tcc-slot"
-                    dangerouslySetInnerHTML={{ __html: tcc }}
-                  />
-                )}
-                {movementEntries.map((entry) => (
-                  <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
-                ))}
-
-              </div>
-            </section>
-          );
-        })}
+        {activeMovement === "all" ? (
+          <>
+            {readingOrder === "oldest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
+            {filteredEntries.map((entry) => (
+              <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} showMovement />
+            ))}
+            {readingOrder === "newest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
+          </>
+        ) : (
+          <section className="movimento">
+            <header className="movimento-cabecalho">
+              <span className="movimento-numero">MOVIMENTO {String(activeMovement).padStart(2, "0")}</span>
+              <h2 className="movimento-titulo">{movements[activeMovement - 1]}</h2>
+            </header>
+            <div className="movimento-cards">
+              {activeMovement === 1 && readingOrder === "oldest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
+              {filteredEntries.map((entry) => (
+                <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
+              ))}
+              {activeMovement === 1 && readingOrder === "newest" && <div className="tcc-slot" dangerouslySetInnerHTML={{ __html: tcc }} />}
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

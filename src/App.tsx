@@ -506,7 +506,7 @@ export default function App() {
 
       <section className="archive-tcc" aria-label="Documento acadêmico preservado">
         <div className="archive-section-heading">
-          <span>DOCUMENTO PRESERVADO</span>
+          <span>DESTAQUE PRINCIPAL DO ARQUIVO</span>
           <h2>Trabalho de conclusão de curso</h2>
           <p>PRODUÇÃO ACADÊMICA · 2014</p>
         </div>

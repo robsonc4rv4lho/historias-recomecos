@@ -486,7 +486,7 @@ export default function App() {
 
   return (
     <>
-      {/* O arquivo prioriza os textos; tipografia editorial e imagens decorativas removidas. */}
+      {/* Linha cronológica com datas de criação, atualização e acontecimento preservadas. */}
       <header className="archive-hero">
         <div className="archive-meta">
           <span>ARQUIVO PESSOAL · 2014—2026</span>

@@ -24,7 +24,10 @@ type Entry = {
 function entryTimestamp(entry: Entry): number | null {
   if (entry.source_platform === "Google Keep" && entry.keep_created_at) {
     const created = Date.parse(entry.keep_created_at);
-    if (Number.isFinite(created)) return created;
+    if (Number.isFinite(created)) {
+      const local = new Date(created);
+      return new Date(local.getFullYear(), local.getMonth(), local.getDate(), 12).getTime();
+    }
   }
   if (entry.event_date && /^\d{4}-\d{2}-\d{2}$/.test(entry.event_date)) {
     const value = Date.parse(entry.event_date + "T12:00:00");

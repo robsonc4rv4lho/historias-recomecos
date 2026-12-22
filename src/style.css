@@ -999,4 +999,7 @@ body{padding:42px 20px 70px;background:#0b0c0f;background-image:radial-gradient(
 .archive-tcc .cartao-monografia{background-image:linear-gradient(rgba(250,248,242,.9),rgba(239,235,225,.92)),url("https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcTsSqVI5WBNVpB5nsZjrqDTFL1y2t2FSegLq3jpQ9dhQ9qShDmpeAanmZhsmkuvY5DbCQ5rIyfyQS2wN6g")!important;background-size:cover!important;background-position:center!important;color:#27313b!important;border:1px solid rgba(65,73,82,.22)!important;border-left:3px solid #c8a16b!important}
 .archive-tcc .cartao-monografia .titulo-entrada{color:#202a34!important}
 .archive-tcc .cartao-monografia .tcc-subtitle{color:#64717d!important}
+
+.archive-tcc .tcc-read-link{display:inline-block;margin-top:14px;color:#c8a16b;font:700 .58rem var(--fonte-sans);letter-spacing:1.5px;text-decoration:none}
+.archive-tcc .tcc-read-link:hover{color:#e2c18f}
 .archive-tcc .cartao-monografia .intro-card{color:#34404b!important}

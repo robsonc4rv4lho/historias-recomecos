@@ -173,11 +173,8 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
   return (
     <article className={`cartao-sentimento ${open ? "is-open" : ""}`} style={toneForEntry(entry)}>
       <button className="card-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={contentId}>
-        {showMovement && <span className="movement-label">MOVIMENTO {String(entry.movement_index).padStart(2, "0")} · {movements[entry.movement_index - 1] || "Sem classificação"}</span>}
-        <span className="data-entrada">{entry.source_platform === "Google Keep" && entry.keep_created_at ? `Criado no Google Keep · ${new Date(entry.keep_created_at).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" })}` : entry.entry_date || "Data não informada"}{entry.localPending ? " · NESTE APARELHO" : ""}</span>
-        {entry.keep_updated_at && entry.keep_created_at && new Date(entry.keep_updated_at).toLocaleDateString("pt-BR") !== new Date(entry.keep_created_at).toLocaleDateString("pt-BR") && <span className="data-complementar">Atualizado no Keep em {new Date(entry.keep_updated_at).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" })}</span>}
+        <span className="data-entrada">{entry.entry_date || "Data não informada"}</span>
         {entry.event_date && <span className="data-complementar">Acontecimento em {new Date(entry.event_date + "T12:00:00").toLocaleDateString("pt-BR")}</span>}
-        {entry.duplicate_of && <span className="data-complementar">Versão do Keep relacionada a um registro anterior; as duas cópias foram preservadas.</span>}
         <span className="titulo-entrada">{entry.title || "Registro visual"}</span>
       </button>
       <div className="conteudo-expansivel" id={contentId}>
@@ -192,7 +189,7 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
             ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
             : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : item.media_type === "audio" ? "♪" : item.media_type === "document" || item.media_type === "file" ? "↧" : "▶"} {item.title}</a>)}
         </div>}
-        {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>{entry.source_body_html && entry.body_html && entry.source_body_html !== entry.body_html ? "Editar versão anterior da migração" : "Editar esta lembrança"}</button>}
+        {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>"Editar esta lembrança"</button>}
       </div>
     </article>
   );

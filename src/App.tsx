@@ -189,7 +189,7 @@ function EntryCard({ entry, canEdit, onEdit, showMovement = false }: { entry: En
             ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
             : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : item.media_type === "audio" ? "♪" : item.media_type === "document" || item.media_type === "file" ? "↧" : "▶"} {item.title}</a>)}
         </div>}
-        {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>"Editar esta lembrança"</button>}
+        {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>Editar esta lembrança</button>}
       </div>
     </article>
   );

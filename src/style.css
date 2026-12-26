@@ -1003,3 +1003,19 @@ body{padding:42px 20px 70px;background:#0b0c0f;background-image:radial-gradient(
 .archive-tcc .tcc-read-link{display:inline-block;margin-top:14px;color:#c8a16b;font:700 .58rem var(--fonte-sans);letter-spacing:1.5px;text-decoration:none}
 .archive-tcc .tcc-read-link:hover{color:#e2c18f}
 .archive-tcc .cartao-monografia .intro-card{color:#34404b!important}
+
+
+/* UX audit 2026-12: keep chronological sorting discoverable and accessible. */
+.archive-controls .archive-tools{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)!important;align-items:end;gap:16px}
+.archive-search>label,.archive-reading-order{display:grid!important}
+.archive-search>label,.archive-reading-order>label{display:block!important}
+.archive-reading-order{min-width:0;gap:8px}
+.archive-reading-order select{width:100%;min-height:52px}
+.archive-search-field input{min-height:52px;font-size:16px}
+.archive-search-field .clear-search{min-width:44px;min-height:44px}
+.movement-nav button,.archive-empty button,.entry-edit-button,.card-toggle{min-height:44px}
+@media(max-width:700px){
+ .archive-controls .archive-tools{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+ .archive-reading-order{display:grid!important}
+ .archive-search>label{display:block!important}
+}

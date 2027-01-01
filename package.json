@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "vite build && mkdir -p dist/data && cp data/*.json dist/data/"
+    "build": "vite build"
   },
   "dependencies": {
     "react": "^19.0.0",
